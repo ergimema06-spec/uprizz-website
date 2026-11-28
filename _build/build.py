@@ -121,7 +121,6 @@ def r_compare(c):
     others = ' and '.join(esc(x) for x in cols if x != hi)
     return (f'<section class="sec compare" id="compare">\n'
             f'  <div class="cmp-card fade">\n'
-            f'    <div class="cmp-bg" aria-hidden="true"><canvas class="wave" data-wave="compare"></canvas></div>\n'
             f'    <div class="cmp-in">\n'
             f'    <h2 class="h2 reveal">{heading(m["title"])}</h2>\n'
             f'    <div class="cmp-wrap">\n'
