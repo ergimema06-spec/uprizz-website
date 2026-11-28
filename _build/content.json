@@ -63,11 +63,11 @@
         ]
       },
       {
-        "label": "Time to launch",
+        "label": "Launch in 48 hours",
         "values": [
-          "Weekends - Forever",
-          "48 hours",
-          "6-8 weeks"
+          "No",
+          "Yes",
+          "No"
         ]
       },
       {
@@ -95,11 +95,11 @@
         ]
       },
       {
-        "label": "Risk",
+        "label": "Risk-free",
         "values": [
-          "Your time",
-          "Risk Free",
-          "Big Deposit"
+          "No",
+          "Yes",
+          "No"
         ]
       }
     ]
