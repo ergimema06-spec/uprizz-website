@@ -568,7 +568,7 @@ const COLLECTIONS = {
     label: 'Comparison rows', icon: 'table', list: () => C().comparison.rows,
     title: x => x.label, cols: () => C().comparison.columns.map((c, i) => [c, x => esc(x.values[i])]),
     make: () => ({ label: 'New row', values: C().comparison.columns.map(() => '') }),
-    fields: [{ k: 'label', t: 'text', label: 'Row label' }, { k: 'values', t: 'cols', label: 'Values' }],
+    fields: [{ k: 'label', t: 'text', label: 'Row label' }, { k: 'values', t: 'cols', label: 'Values', hint: 'Type Yes or No to show a filled or hollow dot; anything else shows as text.' }],
   },
 };
 const SECTIONS = {
@@ -590,7 +590,7 @@ const SECTIONS = {
   comparison: { label: 'Comparison', icon: 'table', get: () => C().comparison, lead: 'Edit the rows in “Comparison rows”.', fields: [
     { k: 'title', t: 'textarea', label: 'Heading' },
     { k: 'columns', t: 'colnames', label: 'Columns' },
-    { k: 'highlight', t: 'select', label: 'Dark column', opts: () => C().comparison.columns },
+    { k: 'highlight', t: 'select', label: 'Highlighted column', hint: 'Shown as the dark rounded column with a pill badge.', opts: () => C().comparison.columns },
   ] },
   process: { label: 'Steps section', icon: 'list', get: () => C().process, lead: 'Edit the cards in “Steps”.', fields: [
     { k: 'title', t: 'textarea', label: 'Heading' }, { k: 'button_text', t: 'text', label: 'Button text' }, { k: 'button_link', t: 'text', label: 'Button link' },

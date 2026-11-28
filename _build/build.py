@@ -106,14 +106,23 @@ def r_workcta(c):
     return f'<div class="center-cta fade"><a href="{esc(w["button_link"])}" class="btn btn--outline">{esc(w["button_text"])}</a></div>' if w.get('button_text') else ''
 
 def r_compare(c):
+    # Structure like the Halewell comparison: heading on the left, a frosted glass card on the right,
+    # the highlighted column as one rounded capsule with a pill badge on top.
+    # "Yes"/"No" values become filled / hollow dots; anything else shows as text.
     m = c['comparison']; cols = m['columns']; hi = m.get('highlight')
     u = lambda i: ' class="u"' if i < len(cols) and cols[i] == hi else ''
-    head = ''.join(f'<th scope="col"{u(i)}>{esc(col)}</th>' for i, col in enumerate(cols))
-    rows = '\n'.join(f'          <tr><th scope="row">{esc(r["label"])}</th>' + ''.join(f'<td{u(i)}>{esc(v)}</td>' for i, v in enumerate(r['values'])) + '</tr>' for r in m['rows'])
+    def val(v):
+        t = str(v).strip(); k = t.lower()
+        if k in ('yes', 'y', '✓', 'true'): return '<span class="dot y" role="img" aria-label="Yes"></span>'
+        if k in ('no', 'n', '✕', '✗', 'false'): return '<span class="dot n" role="img" aria-label="No"></span>'
+        return esc(t)
+    head = ''.join(f'<th scope="col"{u(i)}>' + (f'<span class="cmp-pill">{esc(col)}</span>' if cols[i] == hi else esc(col)) + '</th>' for i, col in enumerate(cols))
+    rows = '\n'.join(f'          <tr><th scope="row">{esc(r["label"])}</th>' + ''.join(f'<td{u(i)}>{val(v)}</td>' for i, v in enumerate(r['values'])) + '</tr>' for r in m['rows'])
     others = ' and '.join(esc(x) for x in cols if x != hi)
     return (f'<section class="sec compare" id="compare">\n'
             f'  <div class="cmp-card fade">\n'
             f'    <div class="cmp-bg" aria-hidden="true"><canvas class="wave" data-wave="compare"></canvas></div>\n'
+            f'    <div class="cmp-in">\n'
             f'    <h2 class="h2 reveal">{heading(m["title"])}</h2>\n'
             f'    <div class="cmp-wrap">\n'
             f'      <table class="cmp">\n'
@@ -121,6 +130,7 @@ def r_compare(c):
             f'        <thead><tr><td></td>{head}</tr></thead>\n'
             f'        <tbody>\n{rows}\n        </tbody>\n'
             f'      </table>\n'
+            f'    </div>\n'
             f'    </div>\n'
             f'  </div>\n'
             f'</section>')
