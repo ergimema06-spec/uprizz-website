@@ -439,5 +439,13 @@ const WAVES={
   });
 })();
 
+/* ---------- Project videos: play only while on screen (and not for reduced motion) ---------- */
+(()=>{
+  const vids=[...document.querySelectorAll('.pj-m video')]; if(!vids.length)return;
+  if(reduced){vids.forEach(v=>{v.removeAttribute('autoplay');v.pause()});return}
+  const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.muted=true;const p=v.play();if(p)p.catch(()=>{})}else v.pause()}),{rootMargin:'200px 0px'});
+  vids.forEach(v=>vio.observe(v));
+})();
+
 /* ---------- Ready (starts the hero animation) ---------- */
 requestAnimationFrame(()=>document.body.classList.add('ready'));

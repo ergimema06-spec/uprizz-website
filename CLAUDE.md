@@ -11,7 +11,7 @@ The owner edits the site in the **CMS at uprizz.com/admin/** (Framer-style: coll
 | File | What it holds |
 |---|---|
 | `_build/content.json` | Every piece of homepage text, image and list: `seo`, `hero` (incl. stars + news strip), `logos`, `work` (heading/buttons), `comparison` (title, columns, highlight, rows), `process` (heading + `steps`), `pricing` (heading + `plans`), `testimonials` (heading + `items`), `faq` (heading + `items`), `contact` (email, phone, address, socials, footer links). |
-| `_build/projects.json` | Projects (name, slug, category, year, scope, timeline, intro, challenge/solution/process/conclusion paragraphs, optional `cover` path, `gallery` of `{file, shape}`, `featured`, `draft`). Projects with `"draft": true` ("Hide from site" in the CMS) are skipped by the build. New projects made with the CMS's “New project” button go to the top of the list, so they show first on the Work page. `file`/`cover` may be a bare file name (inside `images/projects/<slug>/`) or a full `images/...` path. |
+| `_build/projects.json` | Projects (name, slug, category, year, scope, timeline, headline, intro, optional `cover` path, `blocks` (the page content, see below), `featured`, `draft`). Projects with `"draft": true` ("Hide from site" in the CMS) are skipped by the build. New projects made with the CMS's “New project” button go to the top of the list, so they show first on the Work page. Media paths and `cover` may be a bare file name (inside `images/projects/<slug>/`) or a full `images/...` path. |
 
 `_build/build.py` renders `content.json` into the `<!-- CMS:name -->` … `<!-- /CMS:name -->` blocks of `index.html` (navmeta, hero, logos, workhead, workcta, compare, process, pricing, testimonials, faq, footer) and the homepage SEO tags. **Never edit inside those blocks by hand — edit `content.json` and run the build.** The GitHub Actions deploy runs the build too, so a CMS publish that only changes JSON still updates the site.
 
@@ -22,7 +22,7 @@ The owner edits the site in the **CMS at uprizz.com/admin/** (Framer-style: coll
 | `index.html` | Page layout and head; the CMS blocks above are generated. The comparison, pricing and FAQ blocks also sit inside `<!-- COMPARE:START -->`, `<!-- PRICING:START -->`, `<!-- FAQ:START -->` markers because the build reuses them on other pages. |
 | `js/main.js` | Interactions only (sticky step cards, infinite testimonial carousel, FAQ accordion, news ticker, waves, scroll reveals). It no longer holds content. |
 | `css/style.css` | Colors, fonts, spacing and animation styles. Colors are variables at the top (`--bg` cream, `--card`, `--ink`, `--accent` orange). Fonts: `--serif` (ABC Arizona Flare Light, headings) and `--sans` (Suisse BP Int'l, everything else); see the note at the top of the file about adding the licensed web-font files. |
-| `admin/index.html` | The CMS. Schema for each collection/section is the `COLLECTIONS` / `SECTIONS` objects in its script; add a field there when you add one to `content.json`. |
+| `admin/index.html` | The CMS. Schema for each collection/section is the `COLLECTIONS` / `SECTIONS` objects in its script; add a field there when you add one to `content.json`. The project page builder is `blocksField()` (text sections, full-width / two-column media rows, image or video per slot). |
 | `admin/ai.html` | The older AI editor (comments + "ask Claude"), linked from the CMS sidebar. |
 | `images/` | Every image. CMS uploads get unique names (`images/cms/…`, `images/projects/<slug>/…`). |
 | `CNAME` | Must contain exactly `uprizz.com`. Never delete it, or the custom domain disconnects. |
@@ -51,10 +51,15 @@ The owner edits the site in the **CMS at uprizz.com/admin/** (Framer-style: coll
 | Comparison | `comparison/index.html` | Generated from the homepage comparison + pricing + FAQ blocks |
 | Sitemap | `sitemap.xml` | Generated |
 
-- **Project content lives in `_build/projects.json`** (name, category, year, scope tags, timeline, intro, challenge, solution, process, conclusion, gallery list). Never edit the generated project pages directly.
-- **Project images:** `images/projects/<slug>/cover.jpg` (16:10, about 1400px wide) plus gallery files `01.jpg`, `02.jpg`… Each gallery entry in the JSON has `"shape": "landscape"` or `"portrait"`. Landscape photos alternate between full-width and paired; portraits are always paired side by side.
+- **Project content lives in `_build/projects.json`** (name, category, year, scope tags, timeline, headline, intro, blocks). Never edit the generated project pages directly.
+- **Project page structure (like wearemotto.com case studies):** the headline + cover at the top stay as they are (the click transition from the Work page flies into that cover; don't change `.pj-head`/`.pj-cover`). Below it: chapter (01) Overview with the intro and a Details list (category, year, timeline, scope), then the project's `blocks` in order, then the next project.
+- **`blocks`** (edited in the CMS under "Page content"):
+  - `{"type": "text", "label": "Challenge", "title": "short headline", "text": ["paragraph", …], "list": ["What we did", …]}`: a numbered chapter (02, 03… automatically), label on the left, serif headline + text + optional "What we did" list on the right. Empty sections are skipped.
+  - `{"type": "media", "layout": "full" | "two", "items": ["images/projects/<slug>/01.jpg", "…/clip.mp4"]}`: a full-width row (3:2) or two columns (4:5 each). Files ending in .mp4/.webm/.mov play as muted, looping autoplay videos (paused while off screen). Empty slots are skipped.
+  - Projects without `blocks` (old format: challenge/solution/process/conclusion + gallery) are converted on the fly by `legacy_blocks()` in build.py.
+- **Project media:** `images/projects/<slug>/cover.jpg` (16:10, about 1400px wide) plus the images/videos referenced in `blocks`. Images: JPEG, at most 1800px. Videos: H.264 MP4, ideally under 10 MB, at most 25 MB (the CMS refuses bigger files; GitHub has a 100 MB hard limit).
 - **After any change** to `projects.json`, project images, or the shared homepage parts (menu, comparison, pricing, FAQ, footer), run `python3 _build/build.py`, then commit everything it changed.
-- **Add a project:** add an object to `projects.json` (the order there is the order on the Work page; mark it `"featured": true` to show it on the homepage, max 3), add the images, then run the build.
+- **Add a project:** add an object to `projects.json` (the order there is the order on the Work page; mark it `"featured": true` to show it on the homepage, max 3), add the images/videos and `blocks`, then run the build.
 - **Remove a project:** delete it from the JSON, delete `projects/<slug>/` and `images/projects/<slug>/`, then run the build.
 - **Styles:** `css/pages.css` styles the Work and project pages. `js/work.js` handles the Work page filter, search and cursor blobs. `js/main.js` runs on every page and skips parts a page doesn't have.
 - **Cache busting:** `build.py` adds `?v=<hash>` to the CSS and JS links on every page, so browsers load new styles right after a deploy. Run the build after changing `css/` or `js/` files.

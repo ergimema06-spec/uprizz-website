@@ -8,7 +8,7 @@ Source of truth (both edited from the CMS at uprizz.com/admin/):
   _build/content.json   -> all homepage text, images and lists (hero, logos, comparison, steps,
                            pricing, testimonials, FAQ, contact/footer, SEO). Rendered into the
                            <!-- CMS:name --> blocks of index.html; never edit those blocks by hand.
-  _build/projects.json  -> every project's text, scope, year and images
+  _build/projects.json  -> every project's text, scope, year, page content blocks (text, images, videos)
                            ("featured": true marks the 3 projects shown on the homepage)
   index.html            -> page layout and everything outside the CMS blocks
 
@@ -382,34 +382,103 @@ open('work/index.html', 'w').write(page(
     '/work/', '/og-image.png', work_body, work_js))
 
 # ---------- 4. Project pages ----------
+# Structure like wearemotto.com case studies: the headline + cover stay at the top (the click
+# transition flies into that cover), then numbered chapters (small label on the left; serif headline,
+# text and a "What we did" list on the right) between rows of full-width or two-column media.
+# Content comes from the project's "blocks" list (edited in the CMS under "Page content"):
+#   {"type": "text",  "label": "Challenge", "title": "...", "text": ["para", ...], "list": ["...", ...]}
+#   {"type": "media", "layout": "full" | "two", "items": ["images/projects/<slug>/01.jpg", "....mp4"]}
+# Media items ending in .mp4/.webm/.mov play as muted, looping autoplay videos.
+VIDEO = re.compile(r'\.(mp4|webm|mov|m4v)(\?.*)?$', re.I)
 def paras(lst): return ''.join(f'<p>{esc(x)}</p>' for x in lst)
-LAYOUT = ['full', 'half', 'half', 'full', 'half', 'half', 'full', 'full']
+def first_sentence(t):
+    _m = re.match(r'(.+?[.!?])(\s|$)', (t or '').strip())
+    return _m.group(1) if _m else (t or '')
+def mfile(p, f):
+    f = str(f or '').strip()
+    return src(f) if ('/' in f or re.match(r'^(https?:)?//', f)) else f'images/projects/{p["slug"]}/{f}'
+def url_of(p, f):
+    u = mfile(p, f)
+    return u if re.match(r'^(https?:)?//', u) else '/' + u
+
+def split_head(paras_):
+    """A short first sentence becomes the chapter headline; a long one stays in the text."""
+    head = first_sentence(paras_[0]); rest = paras_[0][len(head):].strip()
+    if len(head) > 90: return {'title': '', 'text': list(paras_)}
+    return {'title': head, 'text': ([rest] if rest else []) + list(paras_[1:])}
+
+def legacy_blocks(p):
+    """Older projects: Challenge / Solution / Process / Conclusion + a photo gallery -> blocks."""
+    gal = [g if isinstance(g, dict) else {'file': g, 'shape': 'landscape'} for g in (p.get('gallery') or [])]
+    rows, i = [], 0
+    while i < len(gal):   # wide photos full-width; tall photos side by side
+        g = gal[i]
+        if g.get('shape') == 'portrait' and i + 1 < len(gal):
+            rows.append({'type': 'media', 'layout': 'two', 'items': [g['file'], gal[i + 1]['file']]}); i += 2
+        else:
+            rows.append({'type': 'media', 'layout': 'full', 'items': [g['file']]}); i += 1
+    texts = []
+    for k, label in (('challenge', 'Challenge'), ('solution', 'Solution'), ('process', 'Process')):
+        t = [x for x in (p.get(k) or []) if str(x).strip()]
+        if t:
+            texts.append(dict(type='text', label=label, **split_head(t), list=[]))
+    out, n = [], max(1, len(texts))
+    per = -(-len(rows) // n) if rows else 0      # spread the photos between the chapters
+    for k, t in enumerate(texts or [None]):
+        if t: out.append(t)
+        out += rows[k * per:(k + 1) * per]
+    c = [x for x in (p.get('conclusion') or []) if str(x).strip()]
+    if c:
+        out.append(dict(type='text', label='Conclusion', **split_head(c), list=[]))
+    return out
+
+def media(p, f, cls):
+    u = url_of(p, f)
+    if VIDEO.search(u):
+        inner = f'<video class="img par" src="{esc(u)}" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>'
+    else:
+        inner = f'<div class="img par" style="background-image:url({esc(u)})"></div>'
+    return f'<div class="g {cls}">{inner}</div>'
+
+def chapter(n, label, inner):
+    return (f'<section class="pj-ch">\n'
+            f'  <div class="pj-side fade"><span class="pj-n">({n:02d})</span><span class="pj-lb">{esc(label)}</span></div>\n'
+            f'  <div class="pj-main">{inner}</div>\n'
+            f'</section>')
+
 for i, p in enumerate(P):
     nxt = P[(i + 1) % len(P)]
-    gal = [g if isinstance(g, dict) else {'file': g, 'shape': 'landscape'} for g in (p.get('gallery') or [])]
-    tiles, i, want_full = [], 0, True
-    def tile(g, cls):
-        return (f'<div class="g {cls} fade"><div class="img par" style="background-image:'
-                f'url(/{gfile(p, g)})"></div></div>')
-    while i < len(gal):
-        g = gal[i]
-        if want_full and g['shape'] == 'landscape':
-            tiles.append(tile(g, 'full')); i += 1; want_full = False
-        elif i + 1 < len(gal):
-            tall = 'portrait' in (g['shape'], gal[i + 1]['shape'])
-            cls = 'half tall' if tall else 'half'
-            tiles += [tile(g, cls), tile(gal[i + 1], cls)]; i += 2; want_full = True
-        else:
-            tiles.append(tile(g, 'full')); i += 1
-    if not gal:  # no photos yet: neutral placeholders
-        tiles = [f'<div class="g {c} fade"><span class="ph">Project image</span></div>' for c in ('full', 'half', 'half', 'full')]
-    scope = '<br>'.join(esc(s) for s in p['scope'])
     logo_html = (f'<img src="/{src(p["logo"])}" alt="{esc(p["name"])}">' if p.get('logo') else esc(p["name"]))
-    scope_li = ''.join(f'<li>{esc(s)}</li>' for s in p['scope'])
     # headline: the project's own, or the first sentence of the Overview (then the Overview shows the rest)
-    _m = re.match(r'(.+?[.!?])(\s|$)', (p.get('intro') or '').strip())
-    headline = (p.get('headline') or '').strip() or (_m.group(1) if _m else p.get('intro', ''))
+    headline = (p.get('headline') or '').strip() or first_sentence(p.get('intro', ''))
     overview = p.get('intro', '') if (p.get('headline') or '').strip() else ((p.get('intro', '')[len(headline):].strip()) or p.get('intro', ''))
+    details = [('Category', p.get('category')), ('Year', p.get('year')), ('Timeline', p.get('timeline')), ('Services', ', '.join(p.get('scope') or []))]
+    det = ''.join(f'<li><span>{esc(k)}</span><span>{esc(v)}</span></li>' for k, v in details if str(v or '').strip())
+    ov = (f'<p class="pj-lead fade">{esc(overview)}</p>' if overview.strip() else '') + \
+         (f'<div class="pj-det fade"><span class="pj-cap">(Details)</span><ul>{det}</ul></div>' if det else '')
+    parts, n = [chapter(1, 'Overview', ov)], 1
+    blocks = p.get('blocks')
+    if blocks is None: blocks = legacy_blocks(p)
+    for b in blocks:
+        if b.get('type') == 'media':
+            items = [x for x in (b.get('items') or []) if str(x or '').strip()]
+            if not items: continue
+            if b.get('layout') == 'two' and len(items) > 1:
+                parts.append(f'<div class="pj-m two fade">{media(p, items[0], "half")}{media(p, items[1], "half")}</div>')
+            else:
+                parts.append(f'<div class="pj-m full fade">{media(p, items[0], "full")}</div>')
+        elif b.get('type') == 'text':
+            title, text = (b.get('title') or '').strip(), [x for x in (b.get('text') or []) if str(x).strip()]
+            lst = [x for x in (b.get('list') or []) if str(x).strip()]
+            if not (title or text or lst): continue
+            n += 1
+            inner = (f'<h2 class="pj-h fade">{esc(title)}</h2>' if title else '') + \
+                    (f'<div class="pj-txt fade">{paras(text)}</div>' if text else '') + \
+                    (f'<div class="pj-did fade"><span class="pj-cap">({esc(b.get("list_title") or "What we did")})</span><ul>' +
+                     ''.join(f'<li>{esc(x)}</li>' for x in lst) + '</ul></div>' if lst else '')
+            parts.append(chapter(n, b.get('label') or 'Chapter', inner))
+    if not any(b.get('type') == 'media' for b in blocks):   # nothing uploaded yet: neutral placeholders
+        parts.append('<div class="pj-m full fade"><div class="g full"><span class="ph">Project image</span></div></div>')
     body = f'''<main>
 <section class="pj-top">
   <div class="pj-head">
@@ -419,29 +488,13 @@ for i, p in enumerate(P):
   <div class="pj-cover"><div class="img" style="background-image:url(/{cover(p)})"></div></div>
 </section>
 
-<section class="pj-rows">
-  <div class="pj-r fade"><h2 class="pj-l">Overview</h2><div class="pj-c"><p>{esc(overview)}</p></div></div>
-  <div class="pj-r line fade"><h3 class="pj-l">Our Role</h3><div class="pj-c"><ul class="pj-list">{scope_li}</ul></div></div>
-  <div class="pj-r line fade"><h3 class="pj-l">Details</h3><div class="pj-c"><ul class="pj-list"><li>{esc(p["category"])}</li><li>{p["year"]}</li><li>{esc(p["timeline"])}</li></ul></div></div>
-</section>
-
-<section class="pj-rows">
-  <div class="pj-r fade"><h3 class="pj-l">Challenge</h3><div class="pj-c">{paras(p["challenge"])}</div></div>
-  <div class="pj-r line fade"><h3 class="pj-l">Solution</h3><div class="pj-c">{paras(p["solution"])}</div></div>
-  <div class="pj-r line fade"><h3 class="pj-l">Process</h3><div class="pj-c">{paras(p["process"])}</div></div>
-</section>
-
-<section class="pj-gal">
-  {chr(10).join('  ' + t for t in tiles).strip()}
-</section>
-
-<section class="pj-rows">
-  <div class="pj-r fade"><h3 class="pj-l">Conclusion</h3><div class="pj-c">{paras(p["conclusion"])}</div></div>
-</section>
+<div class="pj-body">
+{chr(10).join(parts)}
+</div>
 
 <section class="pj-next">
-  <div class="top">
-    <div><span class="brandmark" role="img" aria-label="Uprizz"></span><h2>Next Project</h2></div>
+  <div class="top fade">
+    <div><span class="pj-cap">Next case study</span><h2>{esc(nxt["name"])}</h2></div>
     <a href="/work/" class="btn btn--outline">View all</a>
   </div>
   {card(nxt)}

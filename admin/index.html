@@ -145,6 +145,35 @@ td.t{color:#fff;font-weight:500}
 .gadd{border:1px dashed #333;border-radius:8px;display:grid;place-items:center;color:var(--mute);aspect-ratio:1.25;transition:border-color .2s,color .2s}
 .gadd:hover,.gadd.drop{border-color:var(--blue);color:var(--blue)}
 
+/* page content builder (project pages: text sections + full-width / two-column media rows) */
+.row.wide{grid-template-columns:1fr;gap:10px}
+.blks{display:flex;flex-direction:column;gap:10px}
+.blk{border:1px solid var(--line2,#2a2a2a);border-radius:10px;background:#151515;overflow:hidden}
+.blk.drag{opacity:.4}.blk.over{outline:2px solid var(--blue)}
+.blk-h{display:flex;align-items:center;gap:8px;padding:7px 8px 7px 6px;border-bottom:1px solid var(--line);background:#1a1a1a}
+.blk-h .hd{width:22px;height:26px;display:grid;place-items:center;color:var(--dim);cursor:grab}
+.blk-h .hd svg{width:14px;height:14px;fill:currentColor}
+.blk-h b{font-size:12px;font-weight:600;letter-spacing:.02em;margin-right:auto;display:flex;align-items:center;gap:8px}
+.blk-h b i{font-style:normal;font-weight:400;color:var(--mute)}
+.blk-h .mini{width:28px;height:28px}
+.blk-b{padding:6px 12px 10px}
+.blk-b .row{grid-template-columns:120px minmax(0,1fr);padding:8px 0}
+.blk-b .row:last-child{border-bottom:0}
+.slots{display:grid;gap:8px;padding:12px}
+.slots.two{grid-template-columns:1fr 1fr}
+.slot{position:relative;border-radius:8px;overflow:hidden;background:#1d1d1d center/cover no-repeat;border:1px dashed #333;display:grid;place-items:center;color:var(--dim);font-size:12px;text-align:center;cursor:pointer;aspect-ratio:2.4;transition:border-color .2s}
+.slots.two .slot{aspect-ratio:1.15}
+.slot.has{border-style:solid;border-color:#2a2a2a}
+.slot.drop{border-color:var(--blue);background-color:#0a8cff14}
+.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .tag{position:absolute;left:6px;top:6px;font-size:10.5px;background:#000b;color:#fff;border-radius:5px;padding:2px 7px;z-index:2}
+.slot .bar2{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:flex-end;gap:5px;padding:6px;background:linear-gradient(transparent,#000a);opacity:0;transition:opacity .2s;z-index:2}
+.slot:hover .bar2{opacity:1}
+.slot .bar2 button{height:24px;padding:0 8px;border-radius:5px;background:#000b;color:#fff;font-size:11px}
+.slot .busy{position:absolute;inset:0;display:grid;place-items:center;background:#000a;color:#fff;z-index:3}
+.blk-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.blk-add .tbtn{height:32px}
+
 /* ---------- drawer ---------- */
 .shade{position:fixed;inset:0;background:#0008;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
 .shade.on{opacity:1;pointer-events:auto}
@@ -424,9 +453,29 @@ async function addUpload(file, dir, base, opts) {
   S.uploads[path] = { base64: await fileToB64(im.blob), url: URL.createObjectURL(im.blob), type: im.type };
   return { path, w: im.w, h: im.h };
 }
-function pickFiles(multiple) {
-  return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = !!multiple; i.onchange = () => ok([...i.files]); i.click(); });
+function pickFiles(multiple, accept) {
+  return new Promise(ok => { const i = document.createElement('input'); i.type = 'file'; i.accept = accept || 'image/*'; i.multiple = !!multiple; i.onchange = () => ok([...i.files]); i.click(); });
 }
+/* Videos for project pages: uploaded as they are (no re-encoding), so keep them short and light. */
+const VIDEO_MAX_MB = 25;
+const isVideoPath = p => /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(p || '');
+const isVideoFile = f => /^video\//.test(f.type) || isVideoPath(f.name);
+function videoDims(url) {
+  return new Promise(ok => { const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true;
+    v.onloadedmetadata = () => ok({ w: v.videoWidth, h: v.videoHeight }); v.onerror = () => ok({ w: 16, h: 9 }); v.src = url; });
+}
+async function addVideo(file, dir, base) {
+  if (file.size > VIDEO_MAX_MB * 1024 * 1024) throw new Error(`“${file.name}” is ${(file.size / 1048576).toFixed(1)} MB. Videos can be up to ${VIDEO_MAX_MB} MB: export a shorter clip or a smaller size (1920px wide, H.264 MP4 works well).`);
+  const ext = (file.name.match(/\.(mp4|webm|mov|m4v)$/i) || [, file.type === 'video/webm' ? 'webm' : file.type === 'video/quicktime' ? 'mov' : 'mp4'])[1].toLowerCase();
+  const path = `${dir}/${slugify(base)}-${Date.now().toString(36)}.${ext}`;
+  const type = file.type || (ext === 'webm' ? 'video/webm' : ext === 'mov' ? 'video/quicktime' : 'video/mp4');
+  const url = URL.createObjectURL(file);
+  S.uploads[path] = { base64: await fileToB64(file), url, type };
+  const d = await videoDims(url);
+  return { path, w: d.w, h: d.h, video: true };
+}
+/** Any picked file -> uploaded image (resized JPEG) or video (as is). */
+const addMedia = (file, dir, base) => isVideoFile(file) ? addVideo(file, dir, base) : addUpload(file, dir, base, {});
 
 /* ============================================================
    Schema: collections (lists) and sections (single settings)
@@ -437,10 +486,10 @@ const COLLECTIONS = {
   projects: {
     label: 'Projects', icon: 'grid', file: 'projects', list: () => S.data.projects,
     title: p => p.name || 'Untitled project', thumb: p => p.cover || (S.oldSlugs.has(p.slug) ? `images/projects/${p.slug}/cover.jpg` : ''),
-    cols: [['Status', p => p.draft ? '<span class="pill mute">Draft</span>' : S.oldSlugs.has(p.slug) ? '<span class="pill blue">Live</span>' : '<span class="pill amber">Not published</span>'], ['Category', p => esc(p.category)], ['Year', p => esc(p.year)], ['Homepage', p => p.featured ? '<span class="pill blue">Featured</span>' : '<span class="pill mute">—</span>'], ['Photos', p => (p.gallery || []).length]],
+    cols: [['Status', p => p.draft ? '<span class="pill mute">Draft</span>' : S.oldSlugs.has(p.slug) ? '<span class="pill blue">Live</span>' : '<span class="pill amber">Not published</span>'], ['Category', p => esc(p.category)], ['Year', p => esc(p.year)], ['Homepage', p => p.featured ? '<span class="pill blue">Featured</span>' : '<span class="pill mute">—</span>'], ['Media', p => mediaCount(p)]],
     hint: 'Projects appear on the Work page in this order (drag to reorder). New projects are added at the top. Turn on “Show on homepage” for up to 3.',
     addLabel: 'New project', addFirst: true, autoSlug: true,
-    make: () => ({ slug: uniqueSlug('new-project'), name: '', category: '', year: new Date().getFullYear(), scope: [], timeline: '', intro: '', challenge: [], solution: [], process: [], conclusion: [], gallery: [], cover: '' }),
+    make: () => ({ slug: uniqueSlug('new-project'), name: '', category: '', year: new Date().getFullYear(), scope: [], timeline: '', intro: '', cover: '', blocks: starterBlocks() }),
     fields: [
       { k: 'name', t: 'text', label: 'Title', placeholder: 'Project name' },
       { k: 'slug', t: 'slug', label: 'Slug', hint: 'The page address. Fills in from the title; letters, numbers and dashes.' },
@@ -455,13 +504,9 @@ const COLLECTIONS = {
       { k: 'timeline', t: 'text', label: 'Timeline', hint: 'e.g. 3 weeks' },
       { t: 'group', label: 'The Brief' },
       { k: 'headline', t: 'text', label: 'Headline', hint: 'One sentence shown at the top of the project page. Leave empty to use the first sentence of the Overview.' },
-      { k: 'intro', t: 'textarea', label: 'Overview', hint: 'Shown at the top of the project page and in Google results.' },
-      { k: 'challenge', t: 'paras', label: 'Challenge' },
-      { k: 'solution', t: 'paras', label: 'Solution' },
-      { k: 'process', t: 'paras', label: 'Process' },
-      { k: 'conclusion', t: 'paras', label: 'Conclusion' },
-      { t: 'group', label: 'Project Content' },
-      { k: 'gallery', t: 'gallery', label: 'Images', hint: 'Drag to reorder. Wide photos alternate full-width and paired; tall photos are always paired.', dir: projDir },
+      { k: 'intro', t: 'textarea', label: 'Overview', hint: 'Shown as chapter (01) with the Details list (category, year, timeline, scope tags), and in Google results.' },
+      { t: 'group', label: 'Page content' },
+      { k: 'blocks', t: 'blocks', label: 'Sections, images and videos', hint: 'Builds the page below the cover, top to bottom. Text sections are numbered automatically (02, 03…). Media rows are full width or two columns; each slot takes an image or an autoplay video (MP4, up to 25 MB). Drag a row by its handle to reorder.', dir: projDir },
     ],
   },
   testimonials: {
@@ -678,6 +723,7 @@ function buildForm(obj, fields, ctx = {}) {
       }
       case 'image': box.appendChild(imageField(obj, f, ctx)); break;
       case 'gallery': box.appendChild(galleryField(obj, f)); break;
+      case 'blocks': row.classList.add('wide'); box.appendChild(blocksField(obj, f, ctx)); break;
     }
     wrap.appendChild(row);
   }
@@ -745,6 +791,142 @@ function galleryField(obj, f) {
     add.ondrop = e => { e.preventDefault(); add.classList.remove('drop'); if (dragI === null) addFiles([...e.dataTransfer.files].filter(x => /^image\//.test(x.type))); };
     w.appendChild(add);
   };
+  draw(); return w;
+}
+
+/* ============================================================
+   Page content builder (project pages)
+   blocks: [{type:'text', label, title, text:[paras], list:[...]}, {type:'media', layout:'full'|'two', items:[path, path]}]
+   ============================================================ */
+const TEXT_FIELDS = [
+  { k: 'label', t: 'text', label: 'Label', placeholder: 'e.g. Challenge', hint: 'Small, on the left' },
+  { k: 'title', t: 'text', label: 'Headline', placeholder: 'One short sentence', hint: 'Optional' },
+  { k: 'text', t: 'paras', label: 'Text' },
+  { k: 'list', t: 'tags', label: 'What we did', hint: 'Optional. Comma separated, shown as a list' },
+];
+const starterBlocks = () => [
+  { type: 'text', label: 'Challenge', title: '', text: [], list: [] }, { type: 'media', layout: 'full', items: [''] },
+  { type: 'text', label: 'Solution', title: '', text: [], list: [] }, { type: 'media', layout: 'two', items: ['', ''] },
+  { type: 'text', label: 'Process', title: '', text: [], list: [] }, { type: 'media', layout: 'full', items: [''] },
+  { type: 'text', label: 'Conclusion', title: '', text: [], list: [] },
+];
+const mediaCount = p => (p.blocks || []).filter(b => b.type === 'media').reduce((n, b) => n + (b.items || []).filter(Boolean).length, 0) || (p.gallery || []).length;
+/** Older projects (Challenge/Solution/Process/Conclusion + gallery) -> blocks, same rules as _build/build.py. */
+function legacyToBlocks(p) {
+  const full = f => f.includes('/') ? f : `images/projects/${p.slug}/${f}`;
+  const gal = (p.gallery || []).map(g => typeof g === 'string' ? { file: g, shape: 'landscape' } : g), rows = [];
+  for (let i = 0; i < gal.length;) {
+    if (gal[i].shape === 'portrait' && i + 1 < gal.length) { rows.push({ type: 'media', layout: 'two', items: [full(gal[i].file), full(gal[i + 1].file)] }); i += 2; }
+    else { rows.push({ type: 'media', layout: 'full', items: [full(gal[i].file)] }); i++; }
+  }
+  const head = arr => { const m = String(arr[0]).trim().match(/^(.+?[.!?])(\s|$)/); const h = m ? m[1] : arr[0]; if (h.length > 90) return { title: '', text: [...arr] }; const rest = String(arr[0]).slice(h.length).trim(); return { title: h, text: [...(rest ? [rest] : []), ...arr.slice(1)] }; };
+  const texts = [['challenge', 'Challenge'], ['solution', 'Solution'], ['process', 'Process']].filter(([k]) => (p[k] || []).some(x => String(x).trim())).map(([k, label]) => ({ type: 'text', label, ...head(p[k].filter(x => String(x).trim())), list: [] }));
+  const out = [], per = rows.length ? Math.ceil(rows.length / Math.max(1, texts.length)) : 0;
+  (texts.length ? texts : [null]).forEach((t, k) => { if (t) out.push(t); out.push(...rows.slice(k * per, (k + 1) * per)); });
+  const c = (p.conclusion || []).filter(x => String(x).trim()); if (c.length) out.push({ type: 'text', label: 'Conclusion', ...head(c), list: [] });
+  for (const k of ['challenge', 'solution', 'process', 'conclusion', 'gallery']) delete p[k];
+  return out;
+}
+
+function blocksField(obj, f, ctx) {
+  if (!Array.isArray(obj[f.k])) obj[f.k] = legacyToBlocks(obj);
+  const w = el('<div><div class="blks"></div><div class="blk-add"></div></div>');
+  const listEl = w.querySelector('.blks'), addEl = w.querySelector('.blk-add');
+  const B = () => obj[f.k];
+  let dragI = null;
+  const fileUrl = p => imgUrl(p.includes('/') ? p : `${f.dir(obj)}/${p}`);
+  const touch = () => { changed(); if (ctx.refresh) ctx.refresh(); };
+
+  function slot(b, j) {
+    const p = (b.items || [])[j] || '', vid = isVideoPath(p);
+    const s = el(`<div class="slot${p ? ' has' : ''}" title="Click or drop an image or video">${p ? '' : '<span>+ Image or video<br><small>click or drop</small></span>'}</div>`);
+    if (p && vid) { s.appendChild(el(`<video muted loop playsinline autoplay preload="metadata" src="${esc(fileUrl(p))}"></video>`)); s.appendChild(el('<span class="tag">Video · autoplay</span>')); }
+    else if (p) s.style.backgroundImage = `url("${fileUrl(p)}")`;
+    if (p) {
+      const bar = el(`<div class="bar2">${b.layout === 'two' ? '<button type="button" class="sw" title="Swap left and right">⇄</button>' : ''}<button type="button" class="rp">Replace</button><button type="button" class="rm">Remove</button></div>`);
+      s.appendChild(bar);
+      bar.querySelector('.rm').onclick = e => { e.stopPropagation(); b.items[j] = ''; touch(); draw(); };
+      bar.querySelector('.rp').onclick = e => { e.stopPropagation(); pick(); };
+      const sw = bar.querySelector('.sw'); if (sw) sw.onclick = e => { e.stopPropagation(); b.items = [b.items[1] || '', b.items[0] || '']; touch(); draw(); };
+    }
+    const use = async file => {
+      s.appendChild(el('<div class="busy">Uploading…</div>'));
+      try { const r = await addMedia(file, f.dir(obj), obj.slug + (isVideoFile(file) ? '-video' : '-photo')); b.items = b.items || []; b.items[j] = r.path; touch(); }
+      catch (e) { toast(e.message, null, true); }
+      draw();
+    };
+    const pick = async () => { const [file] = await pickFiles(false, 'image/*,video/mp4,video/webm,video/quicktime'); if (file) use(file); };
+    s.onclick = pick;
+    s.ondragover = e => { if (dragI !== null) return; e.preventDefault(); s.classList.add('drop'); };
+    s.ondragleave = () => s.classList.remove('drop');
+    s.ondrop = e => { if (dragI !== null) return; e.preventDefault(); e.stopPropagation(); s.classList.remove('drop'); const file = e.dataTransfer.files[0]; if (file) use(file); };
+    return s;
+  }
+
+  function card(b, i) {
+    const isText = b.type === 'text';
+    const n = isText ? B().slice(0, i + 1).filter(x => x.type === 'text').length + 1 : 0;
+    const c = el(`<div class="blk"><div class="blk-h"><span class="hd" draggable="true" title="Drag to reorder">${HANDLE}</span>
+      <b>${isText ? `Text section <i>(${String(n).padStart(2, '0')})${b.label ? ' ' + esc(b.label) : ''}</i>` : 'Media row'}</b>
+      ${isText ? '' : `<div class="seg"><button type="button" data-l="full" class="${b.layout !== 'two' ? 'on' : ''}">Full width</button><button type="button" data-l="two" class="${b.layout === 'two' ? 'on' : ''}">Two columns</button></div>`}
+      <button type="button" class="mini up" title="Move up">↑</button><button type="button" class="mini dn" title="Move down">↓</button><button type="button" class="mini rm" title="Remove">×</button></div>
+      <div class="blk-b"></div></div>`);
+    const body = c.querySelector('.blk-b');
+    if (isText) body.appendChild(buildForm(b, TEXT_FIELDS, { onChange: k => { if (k === 'label') c.querySelector('.blk-h b i').textContent = `(${String(n).padStart(2, '0')})${b.label ? ' ' + b.label : ''}`; } }));
+    else {
+      body.style.padding = '0';
+      const sl = el(`<div class="slots${b.layout === 'two' ? ' two' : ''}"></div>`);
+      sl.appendChild(slot(b, 0)); if (b.layout === 'two') sl.appendChild(slot(b, 1));
+      body.appendChild(sl);
+      c.querySelectorAll('.seg button').forEach(btn => btn.onclick = () => {
+        const l = btn.dataset.l; if (l === (b.layout || 'full')) return;
+        if (l === 'two') { b.layout = 'two'; b.items = [(b.items || [])[0] || '', (b.items || [])[1] || '']; }
+        else {   // two -> full: a second picture moves into its own full-width row below
+          b.layout = 'full'; const [a, z] = b.items || []; b.items = [a || z || ''];
+          if (a && z) B().splice(i + 1, 0, { type: 'media', layout: 'full', items: [z] });
+        }
+        touch(); draw();
+      });
+    }
+    c.querySelector('.up').onclick = () => { if (i < 1) return; const a = B(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; touch(); draw(); };
+    c.querySelector('.dn').onclick = () => { const a = B(); if (i >= a.length - 1) return; [a[i + 1], a[i]] = [a[i], a[i + 1]]; touch(); draw(); };
+    c.querySelector('.rm').onclick = () => {
+      const has = isText ? (b.title || (b.text || []).length || (b.list || []).length) : (b.items || []).some(Boolean);
+      if (has && !confirm(isText ? 'Remove this text section?' : 'Remove this media row?')) return;
+      B().splice(i, 1); touch(); draw();
+    };
+    const hd = c.querySelector('.hd');
+    hd.ondragstart = e => { dragI = i; c.classList.add('drag'); e.dataTransfer.setDragImage(c, 20, 20); };
+    hd.ondragend = () => { dragI = null; c.classList.remove('drag'); listEl.querySelectorAll('.over').forEach(x => x.classList.remove('over')); };
+    c.ondragover = e => { if (dragI === null) return; e.preventDefault(); c.classList.add('over'); };
+    c.ondragleave = () => c.classList.remove('over');
+    c.ondrop = e => { if (dragI === null) return; e.preventDefault(); const a = B(); const [m] = a.splice(dragI, 1); a.splice(i, 0, m); dragI = null; touch(); draw(); };
+    return c;
+  }
+
+  function draw() {
+    listEl.innerHTML = '';
+    B().forEach((b, i) => listEl.appendChild(card(b, i)));
+    if (!B().length) listEl.appendChild(el('<div class="hint">No content yet. Add a text section or a media row below.</div>'));
+  }
+  const btn = (label, fn) => { const b = el(`<button type="button" class="tbtn">${label}</button>`); b.onclick = fn; addEl.appendChild(b); return b; };
+  const push = blk => { B().push(blk); touch(); draw(); listEl.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+  btn('+ Text section', () => push({ type: 'text', label: '', title: '', text: [], list: [] }));
+  btn('+ Full-width row', () => push({ type: 'media', layout: 'full', items: [''] }));
+  btn('+ Two-column row', () => push({ type: 'media', layout: 'two', items: ['', ''] }));
+  const many = btn('+ Add several images/videos', async () => {
+    const files = await pickFiles(true, 'image/*,video/mp4,video/webm,video/quicktime'); if (!files.length) return;
+    many.disabled = true; many.textContent = 'Uploading…';
+    const got = [];
+    for (const file of files) { try { got.push(await addMedia(file, f.dir(obj), obj.slug + (isVideoFile(file) ? '-video' : '-photo'))); } catch (e) { toast(e.message, null, true); } }
+    // wide pictures and videos get a full-width row; tall ones are paired side by side
+    for (let k = 0; k < got.length;) {
+      const tall = x => x && x.h > x.w;
+      if (tall(got[k]) && tall(got[k + 1])) { B().push({ type: 'media', layout: 'two', items: [got[k].path, got[k + 1].path] }); k += 2; }
+      else { B().push({ type: 'media', layout: 'full', items: [got[k].path] }); k++; }
+    }
+    many.disabled = false; many.textContent = '+ Add several images/videos'; touch(); draw();
+  });
   draw(); return w;
 }
 
@@ -826,6 +1008,7 @@ function openItem(i) {
       // keep existing photos pointing at their current folder
       if (!x.cover) x.cover = `images/projects/${oldS}/cover.jpg`;
       (x.gallery || []).forEach(g => { if (!g.file.includes('/')) g.file = `images/projects/${oldS}/${g.file}`; });
+      (x.blocks || []).forEach(b => { if (b.items) b.items = b.items.map(f => f && !f.includes('/') ? `images/projects/${oldS}/${f}` : f); });
       return true;
     },
   };
@@ -837,7 +1020,7 @@ function openItem(i) {
   };
   $('dDup').onclick = () => {
     const d = clone(x);
-    if (id === 'projects') { d.slug = slugify(d.slug + '-copy-' + Date.now().toString(36).slice(-3)); d.name += ' (copy)'; d.featured = false; if (!d.cover) d.cover = `images/projects/${x.slug}/cover.jpg`; (d.gallery || []).forEach(g => { if (!g.file.includes('/')) g.file = `images/projects/${x.slug}/${g.file}`; }); }
+    if (id === 'projects') { d.slug = slugify(d.slug + '-copy-' + Date.now().toString(36).slice(-3)); d.name += ' (copy)'; d.featured = false; if (!d.cover) d.cover = `images/projects/${x.slug}/cover.jpg`; (d.gallery || []).forEach(g => { if (!g.file.includes('/')) g.file = `images/projects/${x.slug}/${g.file}`; }); (d.blocks || []).forEach(b => { if (b.items) b.items = b.items.map(f => f && !f.includes('/') ? `images/projects/${x.slug}/${f}` : f); }); }
     else if (d.name != null) d.name += ' (copy)'; else if (d.question != null) d.question += ' (copy)'; else if (d.title != null) d.title += ' (copy)'; else if (d.label != null) d.label += ' (copy)';
     list.splice(i + 1, 0, d); changed(); render(); openItem(i + 1);
   };
