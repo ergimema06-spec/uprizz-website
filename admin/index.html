@@ -532,7 +532,7 @@ const COLLECTIONS = {
   logos: {
     label: 'Client logos', icon: 'star', list: () => C().logos,
     title: x => x.name, thumb: x => x.image, logo: true, cols: [],
-    hint: 'Logos scroll in this order in the strip under the hero.',
+    hint: 'The first 5 logos show in a row under the hero, in this order.',
     make: () => ({ name: 'New client', image: '' }),
     fields: [{ k: 'name', t: 'text', label: 'Client name', hint: 'Used as the image description for Google and screen readers.' },
              { k: 'image', t: 'image', label: 'Logo', hint: 'SVG or transparent PNG works best.', ar: 1.85, dir: () => 'images/cms', logo: true }],

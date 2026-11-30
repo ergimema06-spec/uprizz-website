@@ -68,7 +68,7 @@ def r_navmeta(c):
             f'      <div><h6>Socials</h6>{socials}</div>\n'
             f'      <div><h6>Contacts</h6>{esc(k["phone"])}<br><u><a href="mailto:{esc(k["email"])}">{esc(k["email"])}</a></u></div>\n'
             f'    </div>\n'
-            f'    <a href="{esc(k.get("quote_link") or "#pricing")}" class="btn btn--outline nav-cta">{esc(k["quote_button"])}</a>')
+            f'    <a href="{esc(k.get("quote_link") or "#pricing")}" class="btn btn--dark nav-cta">{esc(k["quote_button"])}</a>')
 
 def trust_html(t):
     # the first number (e.g. 3,114) gets its own span so js/main.js can count it up by one per visitor
@@ -127,11 +127,11 @@ def r_hero(c):
             f'  </div>')
 
 def r_logos(c):
-    cards = ''.join(f'<div class="logo-card"><img src="{esc(src(l["image"]))}" alt="{esc(l.get("name", ""))}"></div>' for l in c['logos'] if l.get('image'))
-    n = max(1, len([l for l in c['logos'] if l.get('image')]))
-    rep = 2 * max(2, -(-10 // n))   # an even number of copies, enough to loop seamlessly
+    # a still row of up to 5 client logos, no cards behind them
+    imgs = [l for l in c['logos'] if l.get('image')][:5]
+    row = ''.join(f'<img src="{esc(src(l["image"]))}" alt="{esc(l.get("name", ""))}">' for l in imgs)
     return (f'<section class="sec clients" id="clients" aria-label="Clients">\n'
-            f'  <div class="marquee"><div class="track" id="logoTrack">{cards * rep}</div></div>\n'
+            f'  <div class="logo-row">{row}</div>\n'
             f'</section>')
 
 def r_workhead(c):
