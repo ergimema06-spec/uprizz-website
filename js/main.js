@@ -447,5 +447,56 @@ const WAVES={
   vids.forEach(v=>vio.observe(v));
 })();
 
+/* ---------- Hero showcase (like mobbin.com) ----------
+   The search line types a project's name, its row of images glides left, then the row fades to the
+   next project. TYPE / HOLD / ERASE are milliseconds per letter / on screen / per letter; SPEED is px per second. */
+(function(){
+  const stage=document.querySelector('.hs-stage'); if(!stage)return;
+  const TYPE=55, HOLD=5200, ERASE=28, SPEED=38;
+  const sets=[...stage.querySelectorAll('.hs-set')], tEl=document.querySelector('.hs-t'), sEl=document.querySelector('.hs-sub');
+  const load=set=>set.querySelectorAll('img[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')});
+  // fill each track to at least twice the screen width, then loop it seamlessly
+  const tracks=sets.map(set=>{
+    const tr=set.querySelector('.hs-track'), orig=[...tr.children];
+    const fill=()=>{
+      tr.querySelectorAll('.dup').forEach(n=>n.remove());
+      const w=tr.scrollWidth||1; let reps=Math.max(1,Math.ceil(innerWidth*1.2/w));
+      for(let r=1;r<reps*2;r++)orig.forEach(c=>{const k=c.cloneNode(true);k.classList.add('dup');tr.appendChild(k)});
+      return reps;
+    };
+    return {tr,fill,half:0,x:0};
+  });
+  const measure=()=>tracks.forEach(t=>{t.fill();t.half=t.tr.scrollWidth/2});
+  measure(); addEventListener('resize',()=>{clearTimeout(measure.t);measure.t=setTimeout(measure,150)});
+  let cur=0;
+  if(!reduced){
+    let last=performance.now();
+    (function tick(now){
+      const dt=Math.min(64,now-last); last=now;
+      tracks.forEach((t,i)=>{if(i!==cur&&!sets[i].classList.contains('leaving'))return;
+        t.x-=SPEED*dt/1000; if(t.half&&-t.x>=t.half)t.x+=t.half; t.tr.style.transform=`translate3d(${t.x}px,0,0)`});
+      requestAnimationFrame(tick);
+    })(last);
+  }
+  if(sets.length<2)return;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function type(el,text,ms){for(let i=1;i<=text.length;i++){el.textContent=text.slice(0,i);await wait(ms)}}
+  async function erase(el,ms){while(el.textContent.length){el.textContent=el.textContent.slice(0,-1);await wait(ms)}}
+  (async function loop(){
+    await wait(1200);
+    for(;;){
+      const next=(cur+1)%sets.length; load(sets[next]);
+      await wait(reduced?HOLD+1500:HOLD);
+      if(!reduced){await erase(sEl,ERASE);await erase(tEl,ERASE);await wait(180)}
+      const prev=sets[cur]; prev.classList.add('leaving'); prev.classList.remove('on');
+      setTimeout(()=>prev.classList.remove('leaving'),1200);
+      cur=next; tracks[cur].x=0; tracks[cur].tr.style.transform='translate3d(0,0,0)'; sets[cur].classList.add('on');
+      const name=sets[cur].dataset.label, sub=sets[cur].dataset.sub?'  '+sets[cur].dataset.sub:'';
+      if(reduced){tEl.textContent=name;sEl.textContent=sub}
+      else{await type(tEl,name,TYPE);await type(sEl,sub,TYPE*.6)}
+    }
+  })();
+})();
+
 /* ---------- Ready (starts the hero animation) ---------- */
 requestAnimationFrame(()=>document.body.classList.add('ready'));

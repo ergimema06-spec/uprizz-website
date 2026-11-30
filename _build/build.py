@@ -68,27 +68,62 @@ def trust_html(t):
     if not m: return t
     return f'<span>{t[:m.start()]}<span class="trust-n" data-n="{m.group(0)}">{m.group(0)}</span>{t[m.end():]}</span>'
 
+def img_size(path):
+    """Width/height of a JPEG or PNG (standard library only, so the CMS preview can run it)."""
+    try:
+        with open(path, 'rb') as f: d = f.read(200000)
+        if d[:8] == b'\x89PNG\r\n\x1a\n': return int.from_bytes(d[16:20], 'big'), int.from_bytes(d[20:24], 'big')
+        i = 2
+        while i < len(d) - 9:
+            if d[i] != 0xFF: i += 1; continue
+            m = d[i+1]
+            if m in (0xC0, 0xC1, 0xC2): return int.from_bytes(d[i+7:i+9], 'big'), int.from_bytes(d[i+5:i+7], 'big')
+            i += 2 + int.from_bytes(d[i+2:i+4], 'big')
+    except Exception: pass
+    return 3, 2
+
+SEARCH_IC = ('<svg class="hs-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="15.5" r="8.5"/>'
+             '<path d="M20 22l6.5 6.5"/><path class="sp" d="M24 2.5c.5 2.6 1.4 3.5 4 4-2.6.5-3.5 1.4-4 4-.5-2.6-1.4-3.5-4-4 2.6-.5 3.5-1.4 4-4z"/></svg>')
+
 def r_hero(c):
-    """Hero: one big serif title on white, then a mosaic of project tiles (like superside.com).
-    hero.projects lists the slugs to show (up to 8, in slot order: 2 left, 1 tall middle, 2 + 3 right);
-    without it the first 8 visible projects are used."""
+    """Hero: one big serif title on white, then a showcase like mobbin.com: a search line types a
+    project's name, a row of that project's images glides left, then it fades to the next project.
+    hero.projects lists the slugs to show (in order); without it every visible project is used.
+    Each card uses the project's cover + media images; the corner badge is the project's "logo" if set."""
     h = c['hero']; lines = str(h['title']).split('\n')
     title = ' '.join(f'<span class="l l{i+1}"><span>{esc(l.strip())}</span></span>' for i, l in enumerate(lines))
     by = {p['slug']: p for p in P if p.get('name')}
     picks = [by[s] for s in (h.get('projects') or []) if s in by] or list(by.values())
-    tiles = []
-    for i, p in enumerate(picks[:8]):
-        img = src(p.get('cover') or f'images/projects/{p["slug"]}/cover.jpg')
-        tiles.append(f'<a class="ht ht{i+1}" href="/projects/{esc(p["slug"])}/" style="--i:{i}">'
-                     f'<span class="ht-img" style="background-image:url({esc(img)})"></span>'
-                     f'<span class="ht-cap"><b>{esc(p["name"])}</b><small>{esc(p.get("category", ""))}</small></span></a>')
-    t = tiles + [''] * (8 - len(tiles))
-    mosaic = (f'\n  <div class="hmo" aria-label="Selected projects">'
-              f'<div class="hmo-l">{t[0]}{t[1]}</div>{t[2]}'
-              f'<div class="hmo-r"><div class="hmo-r1">{t[3]}{t[4]}</div><div class="hmo-r2">{t[5]}{t[6]}{t[7]}</div></div></div>') if tiles else ''
+    def path(p, f):
+        f = str(f or '').strip()
+        return src(f) if '/' in f else f'images/projects/{p["slug"]}/{f}'
+    sets = []
+    for n, p in enumerate(picks):
+        imgs = [path(p, p.get('cover') or 'cover.jpg')]
+        for b in p.get('blocks') or []:
+            if b.get('type') == 'media':
+                imgs += [path(p, f) for f in b.get('items') or [] if f and not re.search(r'\.(mp4|webm|mov)$', str(f), re.I)]
+        imgs = [i for i in dict.fromkeys(imgs) if os.path.exists(i)][:6]
+        if not imgs: continue
+        logo = p.get('logo')
+        badge = (f'<span class="hs-badge"><img src="{esc(path(p, logo))}" alt=""></span>' if logo
+                 else f'<span class="hs-badge hs-mono">{esc(p["name"][:1])}</span>')
+        attr = 'src' if n == 0 else 'data-src'      # later projects load just before they show
+        cards = ''.join(f'<div class="hs-card" style="--ar:{w/hgt:.4f}">{badge}'
+                        f'<span class="hs-shot"><img {attr}="{esc(i)}" alt="" decoding="async"></span></div>'
+                        for i in imgs for (w, hgt) in [img_size(i)])
+        sets.append(f'<div class="hs-set{" on" if n == 0 else ""}" data-label="{esc(p["name"])}" data-sub="{esc(p.get("category", ""))}">'
+                    f'<div class="hs-track">{cards}</div></div>')
+    if not sets: return f'<div class="hero-in">\n    <h1>{title}</h1>\n  </div>'
+    first = picks[0]
     return (f'<div class="hero-in">\n'
             f'    <h1>{title}</h1>\n'
-            f'  </div>{mosaic}')
+            f'  </div>\n'
+            f'  <div class="hs" aria-label="Our work">\n'
+            f'    <p class="hs-q">{SEARCH_IC}<span class="hs-typed" aria-live="off"><span class="hs-t">{esc(first["name"])}</span>'
+            f'<span class="hs-sub">{"  " + esc(first["category"]) if first.get("category") else ""}</span></span><i class="hs-caret" aria-hidden="true"></i></p>\n'
+            f'    <div class="hs-stage" aria-hidden="true">{"".join(sets)}</div>\n'
+            f'  </div>')
 
 def r_logos(c):
     cards = ''.join(f'<div class="logo-card"><img src="{esc(src(l["image"]))}" alt="{esc(l.get("name", ""))}"></div>' for l in c['logos'] if l.get('image'))

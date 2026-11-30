@@ -143,29 +143,36 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 .ready .hero h1 .l>span{transform:none;transition:transform 1.2s var(--ease)}
 .ready .hero h1 .l2>span{transition-delay:.1s}
 
-/* Mosaic */
-.hmo{display:grid;grid-template-columns:1.4fr 1fr 2.25fr;gap:10px;height:clamp(360px,35vw,620px);margin-top:clamp(48px,5vw,84px);text-align:left}
-.hmo-l,.hmo-r{display:grid;gap:10px;min-height:0}
-.hmo-l,.hmo-r{grid-template-rows:55fr 45fr}
-.hmo-r1,.hmo-r2{display:grid;gap:10px;min-height:0}
-.hmo-r1{grid-template-columns:1fr 1fr}
-.hmo-r2{grid-template-columns:.65fr 1fr .9fr}
-.ht{position:relative;display:block;overflow:hidden;border-radius:6px;background:#ecebe7;min-height:0;isolation:isolate;
-  opacity:0;transform:translateY(28px)}
-.ready .ht{opacity:1;transform:none;transition:opacity 1s var(--ease),transform 1.1s var(--ease);transition-delay:calc(.35s + var(--i) * .06s)}
-.ht-img{position:absolute;inset:0;background:center/cover no-repeat;transform:scale(1.001);transition:transform 1.2s var(--ease)}
-.ht:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.45));opacity:0;transition:opacity .5s var(--ease)}
-.ht-cap{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:2px;
-  opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
-.ht-cap b{font-weight:500;font-size:14px;line-height:18px}
-.ht-cap small{font-size:12px;line-height:16px;opacity:.8}
-@media (hover:hover){
-  .ht:hover .ht-img{transform:scale(1.05)}
-  .ht:hover:after,.ht:hover .ht-cap{opacity:1;transform:none}
-}
-.ht:focus-visible:after,.ht:focus-visible .ht-cap{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.ht,.ready .ht,.ht-img{transition:none;transform:none;opacity:1}}
-@media (max-width:1100px){.hero{padding-left:24px;padding-right:24px}}
+/* Showcase (like mobbin.com): a search line types the project name, a row of its images
+   glides left, then the row fades to the next project. Timing lives in js/main.js ("Hero showcase"). */
+.hero{padding-left:0;padding-right:0}
+.hero-in{padding:0 var(--pad)}
+.hs{margin-top:clamp(64px,7vw,112px);text-align:left}
+.hs-q{display:flex;align-items:center;gap:.36em;max-width:1240px;margin:0 auto 34px;padding:0 var(--pad);
+  font-family:var(--sans);font-weight:500;font-size:clamp(28px,2.9vw,42px);line-height:1.15;letter-spacing:-.025em;color:var(--ink)}
+.hs-ic{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.hs-ic .sp{fill:currentColor;stroke:none}
+.hs-typed{white-space:pre}
+.hs-sub{color:var(--soft)}
+.hs-caret{display:inline-block;width:3px;height:1.05em;margin-left:2px;background:currentColor;opacity:.55;animation:hs-blink 1s steps(1) infinite}
+@keyframes hs-blink{50%{opacity:0}}
+.hs-stage{position:relative;height:var(--hs-h);--hs-h:clamp(300px,30vw,440px);overflow:hidden}
+.hs-set{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+.hs-set.on{opacity:1;visibility:visible;transition:opacity .9s ease .25s,visibility 0s}
+.hs-track{display:flex;gap:20px;height:100%;width:max-content;will-change:transform}
+.hs-card{--in:clamp(18px,2.2vw,32px);position:relative;flex:none;height:100%;width:calc(var(--in) * 2 + (var(--hs-h) - var(--in)) * var(--ar));
+  background:#f3f3f2;border-radius:clamp(20px,2vw,30px);overflow:hidden}
+.hs-shot{position:absolute;left:var(--in);right:var(--in);top:var(--in);bottom:0;border-radius:12px 12px 0 0;overflow:hidden;
+  background:#e7e6e3;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 6px 22px rgba(0,0,0,.06)}
+.hs-shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+.hs-badge{position:absolute;left:calc(var(--in) - 12px);top:calc(var(--in) - 12px);z-index:1;width:clamp(44px,4.2vw,60px);aspect-ratio:1;
+  border-radius:24%;overflow:hidden;background:var(--dark);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.hs-badge img{width:100%;height:100%;object-fit:cover}
+.hs-mono{display:grid;place-items:center;color:#fff;font-family:var(--serif);font-size:clamp(24px,2.4vw,34px);line-height:1}
+.hs-q,.hs-stage{opacity:0;transform:translateY(20px)}
+.ready .hs-q,.ready .hs-stage{opacity:1;transform:none;transition:opacity 1s var(--ease) .35s,transform 1.1s var(--ease) .35s}
+.ready .hs-stage{transition-delay:.5s}
+@media (prefers-reduced-motion:reduce){.hs-caret{animation:none}.hs-set,.hs-set.on{transition:opacity .4s}}
 .trust{margin-top:28px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .trust-n{display:inline-block;vertical-align:top}
 .trust-n.rolling{height:1.3em;line-height:1.3em;overflow:hidden}
@@ -425,13 +432,13 @@ a:hover .roll span{transform:translateY(-100%)}
   .hero{padding:128px 0 0}
   .hero-in{padding:0 20px}
   .hero h1{font-size:clamp(40px,12vw,56px);line-height:.96}
-  /* mosaic becomes a swipeable strip */
-  .hmo{display:flex;height:300px;margin-top:44px;padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:8px}
-  .hmo::-webkit-scrollbar{display:none}
-  .hmo-l,.hmo-r,.hmo-r1,.hmo-r2{display:contents}
-  .ht{flex:none;width:72vw;scroll-snap-align:center}
-  .ht3{width:52vw}
-  .ht-cap{opacity:1;transform:none}.ht:after{opacity:1}
+  .hs{margin-top:56px}
+  .hs-q{padding:0 20px;margin-bottom:22px;font-size:24px}
+  .hs-sub{display:none}
+  .hs-stage{--hs-h:280px}
+  .hs-track{gap:12px}
+  .hs-card{--in:16px}
+  .hs-badge{width:40px}
   .hero h1 .l{display:inline;overflow:visible}
   .hero h1 .l>span{display:inline;transform:none}
   .hero h1{opacity:0;transition:opacity 1s var(--ease)}
