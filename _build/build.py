@@ -69,22 +69,26 @@ def trust_html(t):
     return f'<span>{t[:m.start()]}<span class="trust-n" data-n="{m.group(0)}">{m.group(0)}</span>{t[m.end():]}</span>'
 
 def r_hero(c):
+    """Hero: one big serif title on white, then a mosaic of project tiles (like superside.com).
+    hero.projects lists the slugs to show (up to 8, in slot order: 2 left, 1 tall middle, 2 + 3 right);
+    without it the first 8 visible projects are used."""
     h = c['hero']; lines = str(h['title']).split('\n')
     title = ' '.join(f'<span class="l l{i+1}"><span>{esc(l.strip())}</span></span>' for i, l in enumerate(lines))
-    n = max(0, min(5, int(h.get('stars') or 0)))
-    stars = f'\n    <div class="stars" role="img" aria-label="Rated {n} out of 5">{STAR * n}</div>' if n else ''
-    sep = ' <span>|</span> ' if h.get('trust') and h.get('tagline') else ''
-    tag = f'<em>{esc(h["tagline"])}</em>' if h.get('tagline') else ''
-    news = ''
-    if h.get('news'):
-        link = f' <a href="{esc(h.get("news_link") or "#")}">{esc(h["news_link_text"])}</a>' if h.get('news_link_text') else ''
-        news = f'\n  <div class="news" aria-label="News"><div class="news-track" id="newsTrack"><span class="news-item">{esc(h["news"])}{link}{esc(h.get("news_end", ""))}</span></div></div>'
-    btn = f'\n    <div class="hero-cta"><a href="{esc(h["button_link"])}" class="btn">{esc(h["button_text"])}</a></div>' if h.get('button_text') else ''
+    by = {p['slug']: p for p in P if p.get('name')}
+    picks = [by[s] for s in (h.get('projects') or []) if s in by] or list(by.values())
+    tiles = []
+    for i, p in enumerate(picks[:8]):
+        img = src(p.get('cover') or f'images/projects/{p["slug"]}/cover.jpg')
+        tiles.append(f'<a class="ht ht{i+1}" href="/projects/{esc(p["slug"])}/" style="--i:{i}">'
+                     f'<span class="ht-img" style="background-image:url({esc(img)})"></span>'
+                     f'<span class="ht-cap"><b>{esc(p["name"])}</b><small>{esc(p.get("category", ""))}</small></span></a>')
+    t = tiles + [''] * (8 - len(tiles))
+    mosaic = (f'\n  <div class="hmo" aria-label="Selected projects">'
+              f'<div class="hmo-l">{t[0]}{t[1]}</div>{t[2]}'
+              f'<div class="hmo-r"><div class="hmo-r1">{t[3]}{t[4]}</div><div class="hmo-r2">{t[5]}{t[6]}{t[7]}</div></div></div>') if tiles else ''
     return (f'<div class="hero-in">\n'
-            f'    <p class="eyebrow">{esc(h["eyebrow"])}</p>\n'
-            f'    <h1>{title}</h1>{btn}\n'
-            f'    <p class="trust">{trust_html(h.get("trust", ""))}{sep}{tag}</p>{stars}\n'
-            f'  </div>{news}')
+            f'    <h1>{title}</h1>\n'
+            f'  </div>{mosaic}')
 
 def r_logos(c):
     cards = ''.join(f'<div class="logo-card"><img src="{esc(src(l["image"]))}" alt="{esc(l.get("name", ""))}"></div>' for l in c['logos'] if l.get('image'))

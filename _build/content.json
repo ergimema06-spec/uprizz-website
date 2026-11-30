@@ -14,7 +14,17 @@
     "news": "Exciting news! Uprizz is now live and ready to",
     "news_link_text": "purchase",
     "news_link": "#pricing",
-    "news_end": "!"
+    "news_end": "!",
+    "projects": [
+      "mira-eyewear",
+      "neoyokoto",
+      "basalt",
+      "meridian-automotive",
+      "pulse-club",
+      "kano",
+      "russells",
+      "studio-116"
+    ]
   },
   "logos": [
     {
