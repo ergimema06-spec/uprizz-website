@@ -27,16 +27,12 @@ document.querySelectorAll('.reveal').forEach(h=>{
 
 /* ---------- Nav ---------- */
 const nav=$('nav');
-const navBtn=$('navToggle');
-const setNav=o=>{nav.classList.toggle('open',o);navBtn.setAttribute('aria-expanded',o);navBtn.setAttribute('aria-label',o?'Close menu':'Open menu')};
-navBtn.onclick=()=>setNav(!nav.classList.contains('open'));
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setNav(false)));
-document.addEventListener('click',e=>{if(!nav.contains(e.target))setNav(false)});
+
 // logo only at the top; the full bar unfolds once the page has scrolled a little
 const navLogo=nav.querySelector('.logo');
 const navLw=()=>nav.style.setProperty('--lw',navLogo.offsetWidth+'px'); navLw(); addEventListener('resize',navLw);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(navLw);
-const navScroll=()=>{const s=scrollY>40; nav.classList.toggle('scrolled',s); if(!s)setNav(false)};
+const navScroll=()=>nav.classList.toggle('scrolled',scrollY>40);
 addEventListener('scroll',navScroll,{passive:true}); navScroll();
 
 /* ---------- Scroll reveal ---------- */
