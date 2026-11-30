@@ -82,14 +82,11 @@ def img_size(path):
     except Exception: pass
     return 3, 2
 
-SEARCH_IC = ('<svg class="hs-ic" viewBox="0 0 32 32" aria-hidden="true"><circle cx="13.5" cy="15.5" r="8.5"/>'
-             '<path d="M20 22l6.5 6.5"/><path class="sp" d="M24 2.5c.5 2.6 1.4 3.5 4 4-2.6.5-3.5 1.4-4 4-.5-2.6-1.4-3.5-4-4 2.6-.5 3.5-1.4 4-4z"/></svg>')
-
 def r_hero(c):
-    """Hero: one big serif title on white, then a showcase like mobbin.com: a search line types a
-    project's name, a row of that project's images glides left, then it fades to the next project.
+    """Hero: one big serif title on white, then a showcase like mobbin.com: a row of one project's
+    images glides left, then it fades to the next project.
     hero.projects lists the slugs to show (in order); without it every visible project is used.
-    Each card uses the project's cover + media images; the corner badge is the project's "logo" if set."""
+    Each card uses the project's cover + media images."""
     h = c['hero']; lines = str(h['title']).split('\n')
     title = ' '.join(f'<span class="l l{i+1}"><span>{esc(l.strip())}</span></span>' for i, l in enumerate(lines))
     by = {p['slug']: p for p in P if p.get('name')}
@@ -105,23 +102,17 @@ def r_hero(c):
                 imgs += [path(p, f) for f in b.get('items') or [] if f and not re.search(r'\.(mp4|webm|mov)$', str(f), re.I)]
         imgs = [i for i in dict.fromkeys(imgs) if os.path.exists(i)][:6]
         if not imgs: continue
-        logo = p.get('logo')
-        badge = (f'<span class="hs-badge"><img src="{esc(path(p, logo))}" alt=""></span>' if logo
-                 else f'<span class="hs-badge hs-mono">{esc(p["name"][:1])}</span>')
         attr = 'src' if n == 0 else 'data-src'      # later projects load just before they show
-        cards = ''.join(f'<div class="hs-card" style="--ar:{w/hgt:.4f}">{badge}'
+        cards = ''.join(f'<div class="hs-card" style="--ar:{w/hgt:.4f}">'
                         f'<span class="hs-shot"><img {attr}="{esc(i)}" alt="" decoding="async"></span></div>'
                         for i in imgs for (w, hgt) in [img_size(i)])
         sets.append(f'<div class="hs-set{" on" if n == 0 else ""}" data-label="{esc(p["name"])}" data-sub="{esc(p.get("category", ""))}">'
                     f'<div class="hs-track">{cards}</div></div>')
     if not sets: return f'<div class="hero-in">\n    <h1>{title}</h1>\n  </div>'
-    first = picks[0]
     return (f'<div class="hero-in">\n'
             f'    <h1>{title}</h1>\n'
             f'  </div>\n'
             f'  <div class="hs" aria-label="Our work">\n'
-            f'    <p class="hs-q">{SEARCH_IC}<span class="hs-typed" aria-live="off"><span class="hs-t">{esc(first["name"])}</span>'
-            f'<span class="hs-sub">{"  " + esc(first["category"]) if first.get("category") else ""}</span></span><i class="hs-caret" aria-hidden="true"></i></p>\n'
             f'    <div class="hs-stage" aria-hidden="true">{"".join(sets)}</div>\n'
             f'  </div>')
 
