@@ -67,6 +67,9 @@ button{cursor:pointer}
 .btn--outline{background:transparent;border:1px solid rgba(25,25,25,.5);padding:5.5px 21px}
 .btn--outline:hover{background:#faf8f3}
 .btn--outline:active{background:#e1dbc6}
+.btn--dark{background:var(--dark);color:#fff;border:1px solid var(--dark)}
+.btn--dark:hover{background:#2a2a2a}
+.btn--dark:active{background:#000}
 @media (pointer:coarse){.btn{min-height:48px}}
 @media (prefers-reduced-motion:reduce){.btn,.btn:after{transition:none}}
 .arrow{display:inline-block;transition:transform .35s var(--ease)}
@@ -85,43 +88,25 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 @media (prefers-reduced-motion:reduce){.fade{opacity:1;transform:none;transition:none}.w>span{transform:none;transition:none}}
 
 /* ---------- Nav ----------
-   Desktop: a centred, fully rounded bar: logo on the left (back to the homepage), section links in
-   the middle, one outline button on the right.
-   Phones (860px and less): the original small pill with the logo and the four-dot button; it opens
-   into a card with big serif links, socials/contacts and the button. */
-.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;height:58px;
-  width:min(calc(100% - 48px),max(880px,calc((100% - 48px)*.7)));
-  display:flex;align-items:center;gap:16px;padding:0 10px 0 28px;
-  background:rgba(255,255,255,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border-radius:999px;box-shadow:0 1px 0 rgba(23,23,23,.04),0 8px 28px rgba(23,23,23,.06)}
-.nav .logo{display:flex;align-items:center;font-size:25px;color:var(--ink);margin-right:auto}
-.nav-links{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%);display:flex;align-items:center;gap:32px}
-.nav-links a{font-size:15px;line-height:1;color:var(--ink);white-space:nowrap;transition:opacity .3s,transform .4s var(--ease)}
-@media (hover:hover){.nav-links:hover a{opacity:.45}.nav-links a:hover{opacity:1}}
-.nav-meta{display:none}
-.nav-cta{white-space:nowrap;flex-shrink:0}   /* looks and hover arrow come from .btn .btn--outline */
-.nav-burger{display:none;cursor:pointer}
-.grid-ic{display:grid;grid-template-columns:8px 8px;gap:3px;transition:transform .5s var(--ease)}
-.grid-ic i{width:8px;height:8px;background:var(--ink);border-radius:2px;transition:border-radius .4s}
-.nav.open .grid-ic{transform:rotate(45deg)}
-.nav.open .grid-ic i{border-radius:50%}
-@media (max-width:1100px){.nav-links{gap:22px}.nav-links a{font-size:14px}}
+   At the top: just the logo, centred. Once you scroll (js/main.js adds .scrolled) the logo slides a
+   little to the left, the Work + Pricing buttons slide in beside it, and a soft white pill appears behind them. */
+.nav{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:50;height:58px;display:flex;align-items:center;
+  padding:0 8px 0 24px;border-radius:999px;background:rgba(255,255,255,0);box-shadow:0 0 0 rgba(23,23,23,0);
+  transition:padding .7s var(--ease),background-color .5s,box-shadow .5s,backdrop-filter .5s}
+.nav .logo{display:flex;align-items:center;font-size:27px;color:var(--ink)}
+.nav-btns{display:flex;gap:8px;max-width:0;margin-left:0;opacity:0;overflow:hidden;pointer-events:none;
+  transition:max-width .7s var(--ease),margin .7s var(--ease),opacity .4s}
+.nav-btns .btn{min-height:40px;padding:0 20px;font-size:14px}
+.nav-btns .btn--outline{padding:0 19px}
+.nav.scrolled{padding:0 9px 0 26px;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 1px 0 rgba(23,23,23,.04),0 8px 28px rgba(23,23,23,.07)}
+.nav.scrolled .nav-btns{max-width:300px;margin-left:24px;opacity:1;pointer-events:auto;transition:max-width .7s var(--ease),margin .7s var(--ease),opacity .5s .15s}
 @media (max-width:860px){
-  .nav{top:24px;width:280px;height:60px;padding:0 22px;gap:0;flex-wrap:wrap;align-content:flex-start;align-items:center;overflow:hidden;
-    background:rgba(255,255,255,.88);border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.06);
-    transition:width .55s var(--ease),height .55s var(--ease)}
-  .nav.open{width:336px;height:452px}
-  .nav .logo{height:60px;font-size:19px}
-  .nav-burger{display:flex;align-items:center;justify-content:flex-end;height:60px;width:40px;margin-right:-4px}
-  .nav-links{position:static;transform:none;order:3;flex-basis:100%;height:auto;flex-direction:column;align-items:flex-start;gap:0;padding-top:4px}
-  .nav-links a{font-family:var(--serif);font-weight:300;font-size:32px;line-height:40px;letter-spacing:-.02em}
-  @media (hover:hover){.nav-links:hover a{opacity:.35}.nav-links a:hover{opacity:1;transform:translateX(6px)}}
-  .nav-meta{display:grid;order:4;flex-basis:100%;grid-template-columns:1fr 1.4fr;gap:12px;margin:22px 0 18px;font-size:11px;line-height:15px}
-  .nav-meta h6{font-size:11px;font-weight:400;color:var(--muted);margin-bottom:10px}
-  .nav-meta u{text-underline-offset:4px}
-  .nav-cta{order:5;flex-basis:100%}
-  .nav-links,.nav-meta,.nav-cta{opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .5s var(--ease)}
-  .nav.open .nav-links,.nav.open .nav-meta,.nav.open .nav-cta{opacity:1;transform:none;transition-delay:.15s}
+  .nav{top:18px;height:54px}
+  .nav .logo{font-size:22px}
+  .nav.scrolled{padding:0 7px 0 18px}
+  .nav.scrolled .nav-btns{margin-left:14px}
+  .nav-btns{gap:6px}.nav-btns .btn{min-height:40px;padding:0 15px;font-size:13px}.nav-btns .btn--outline{padding:0 14px}
 }
 
 /* ---------- Shared section ---------- */
@@ -138,10 +123,14 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 .hero{position:relative;background:var(--bg);color:var(--ink2);text-align:center;padding:168px var(--pad) 0}
 .hero-in{display:flex;flex-direction:column;align-items:center}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(52px,7.1vw,124px);line-height:.92;letter-spacing:-.035em;max-width:1300px}
-.hero h1 .l{display:block;overflow:hidden;padding-bottom:.1em}
-.hero h1 .l>span{display:inline-block;transform:translateY(105%)}
+.hero h1 .l{display:block;overflow:hidden;padding:0 .04em .24em;margin-bottom:-.14em}
+.hero h1 .l>span{display:inline-block;transform:translateY(130%)}
 .ready .hero h1 .l>span{transform:none;transition:transform 1.2s var(--ease)}
 .ready .hero h1 .l2>span{transition-delay:.1s}
+.hero-cta{display:flex;justify-content:center;gap:12px;margin-top:clamp(32px,3.4vw,48px);opacity:0;transform:translateY(14px)}
+.ready .hero-cta{opacity:1;transform:none;transition:opacity 1s var(--ease) .25s,transform 1s var(--ease) .25s}
+.hero-cta .btn{min-height:52px;padding:0 40px;font-size:16px}
+.hero-cta .btn--outline{border:1.5px solid var(--ink);padding:0 38.5px}
 
 /* Showcase (like mobbin.com): a row of one project's images glides left, then the row
    fades to the next project. Timing lives in js/main.js ("Hero showcase"). */
@@ -420,7 +409,7 @@ a:hover .roll span{transform:translateY(-100%)}
   .hs{margin-top:56px}
   .hs-stage{--hs-h:280px}
   .hs-track{gap:12px}
-    .hero h1 .l{display:inline;overflow:visible}
+  .hero h1 .l{display:inline;overflow:visible;padding:0;margin:0}
   .hero h1 .l>span{display:inline;transform:none}
   .hero h1{opacity:0;transition:opacity 1s var(--ease)}
   .ready .hero h1{opacity:1}

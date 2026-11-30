@@ -4,17 +4,9 @@
     "description": "Uprizz gives first-time founders everything they need to launch in one order: brand, design and a live business in 48 hours, made by real designers. Pay once, no subscription."
   },
   "hero": {
-    "eyebrow": "For first-time founders",
     "title": "Everything you need to\nlaunch, in one order",
-    "button_text": "See Packages",
-    "button_link": "#pricing",
-    "trust": "Trusted by 3,114 customers",
-    "tagline": "Made by people, for people.",
-    "stars": 5,
-    "news": "Exciting news! Uprizz is now live and ready to",
-    "news_link_text": "purchase",
-    "news_link": "#pricing",
-    "news_end": "!",
+    "button_text": "Work",
+    "button_link": "/work/",
     "projects": [
       "mira-eyewear",
       "neoyokoto",
@@ -24,7 +16,9 @@
       "kano",
       "russells",
       "studio-116"
-    ]
+    ],
+    "button2_text": "Pricing",
+    "button2_link": "#pricing"
   },
   "logos": [
     {

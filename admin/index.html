@@ -572,15 +572,11 @@ const COLLECTIONS = {
   },
 };
 const SECTIONS = {
-  hero: { label: 'Hero', icon: 'home', get: () => C().hero, fields: [
-    { k: 'eyebrow', t: 'text', label: 'Small title' },
+  hero: { label: 'Hero', icon: 'home', get: () => C().hero, lead: 'Below the buttons, a carousel shows each project’s cover and page images, one project at a time.', fields: [
     { k: 'title', t: 'textarea', label: 'Headline', hint: 'Press Enter for a new line.' },
-    { k: 'button_text', t: 'text', label: 'Button text', hint: 'Leave empty to hide the button.' }, { k: 'button_link', t: 'text', label: 'Button link' },
-    { k: 'trust', t: 'text', label: 'Trust line' }, { k: 'tagline', t: 'text', label: 'Tagline', hint: 'Shown in italic serif after the trust line.' },
-    { k: 'stars', t: 'number', label: 'Stars', hint: '0–5. 0 hides them.', min: 0, max: 5 },
-    { t: 'group', label: 'News strip' },
-    { k: 'news', t: 'text', label: 'Message', hint: 'Leave empty to hide the strip.' },
-    { k: 'news_link_text', t: 'text', label: 'Link word' }, { k: 'news_link', t: 'text', label: 'Link' }, { k: 'news_end', t: 'text', label: 'After the link' },
+    { t: 'group', label: 'Buttons (also shown in the header once you scroll)' },
+    { k: 'button_text', t: 'text', label: 'Outline button text', hint: 'Leave empty to hide it.' }, { k: 'button_link', t: 'text', label: 'Outline button link' },
+    { k: 'button2_text', t: 'text', label: 'Black button text', hint: 'Leave empty to hide it.' }, { k: 'button2_link', t: 'text', label: 'Black button link' },
   ] },
   work: { label: 'Selected work', icon: 'grid', get: () => C().work, lead: 'The projects shown here are the ones marked “Show on homepage” in Projects.', fields: [
     { k: 'kicker', t: 'text', label: 'Small title' }, { k: 'title', t: 'textarea', label: 'Heading' },

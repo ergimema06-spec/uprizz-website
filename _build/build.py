@@ -51,16 +51,17 @@ def src(path):
 STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>'
 DARKS = ('#1b1b1b', '#000000', '#000', '#171717', '#191919', '#0b0b0b')
 
+def hero_buttons(h, cls=''):
+    """The two hero buttons (outline + solid); the header shows the same two once you scroll."""
+    out = ''
+    for k, style in (('button', 'btn--outline'), ('button2', 'btn--dark')):
+        if h.get(f'{k}_text'):
+            out += f'<a href="{esc(h.get(f"{k}_link") or "#")}" class="btn {style}{cls}">{esc(h[f"{k}_text"])}</a>'
+    return out
+
 def r_navmeta(c):
-    # phones: socials + contacts inside the open menu; every size: the button on the right of the bar
-    # (button text and link are editable in the CMS: Contact > Menu button)
-    k = c['contact']
-    socials = '<br>'.join(f'<a href="{esc(x["url"])}">{esc(x["name"])}</a>' for x in k['socials'])
-    return (f'<div class="nav-meta">\n'
-            f'      <div><h6>Socials</h6>{socials}</div>\n'
-            f'      <div><h6>Contacts</h6>{esc(k["phone"])}<br><u><a href="mailto:{esc(k["email"])}">{esc(k["email"])}</a></u></div>\n'
-            f'    </div>\n'
-            f'    <a href="{esc(k.get("quote_link") or "#pricing")}" class="btn btn--outline nav-cta">{esc(k["quote_button"])}</a>')
+    # header: logo in the middle; these buttons slide in beside it once you scroll (js/main.js "Nav")
+    return f'  <div class="nav-btns">{hero_buttons(c["hero"])}</div>'
 
 def trust_html(t):
     # the first number (e.g. 3,114) gets its own span so js/main.js can count it up by one per visitor
@@ -108,9 +109,11 @@ def r_hero(c):
                         for i in imgs for (w, hgt) in [img_size(i)])
         sets.append(f'<div class="hs-set{" on" if n == 0 else ""}" data-label="{esc(p["name"])}" data-sub="{esc(p.get("category", ""))}">'
                     f'<div class="hs-track">{cards}</div></div>')
-    if not sets: return f'<div class="hero-in">\n    <h1>{title}</h1>\n  </div>'
+    if not sets: return f'<div class="hero-in">\n    <h1>{title}</h1>\n    <div class="hero-cta">{hero_buttons(h)}</div>\n  </div>'
+    btns = hero_buttons(h)
+    btns = f'\n    <div class="hero-cta">{btns}</div>' if btns else ''
     return (f'<div class="hero-in">\n'
-            f'    <h1>{title}</h1>\n'
+            f'    <h1>{title}</h1>{btns}\n'
             f'  </div>\n'
             f'  <div class="hs" aria-label="Our work">\n'
             f'    <div class="hs-stage" aria-hidden="true">{"".join(sets)}</div>\n'

@@ -25,13 +25,11 @@ document.querySelectorAll('.reveal').forEach(h=>{
   if($(f))$(f).addEventListener('submit',e=>{e.preventDefault();e.target.reset();const el=$(t);el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3000)});
 });
 
-/* ---------- Nav ---------- */
+/* ---------- Nav ----------
+   Logo only at the top; once the page has scrolled a little the buttons slide in beside it. */
 const nav=$('nav');
-const navBtn=$('navToggle');
-const setNav=o=>{nav.classList.toggle('open',o);navBtn.setAttribute('aria-expanded',o);navBtn.setAttribute('aria-label',o?'Close menu':'Open menu')};
-navBtn.onclick=()=>setNav(!nav.classList.contains('open'));
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setNav(false)));
-document.addEventListener('click',e=>{if(!nav.contains(e.target))setNav(false)});
+const navScroll=()=>nav.classList.toggle('scrolled',scrollY>40);
+addEventListener('scroll',navScroll,{passive:true}); navScroll();
 
 /* ---------- Scroll reveal ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{
