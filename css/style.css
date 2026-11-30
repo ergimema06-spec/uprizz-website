@@ -149,11 +149,9 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 /* ---------- Hero ---------- */
 /* Hero: white, one big serif title, then a mosaic of project tiles (like superside.com).
    Tiles come from hero.projects in _build/content.json (slot order: 2 left, 1 tall middle, 2 + 3 right). */
-/* --hgap is the one space used twice: logo -> top of the title letters, and buttons -> carousel.
-   --nav-b is where the logo ends (57px; 51px on phones); --lift is the gap between the title's box and its letter tops. */
-.hero{--hgap:clamp(84px,9vw,136px);--nav-b:57px;--lift:.05em;position:relative;background:var(--bg);color:var(--ink2);text-align:center;
-  padding:calc(var(--nav-b) + var(--hgap)) var(--pad) 0}
-.hero h1{margin-top:calc(var(--lift) * -1)}
+/* The hero fills the first screen: title + buttons sit centred in it with plenty of air, and the moving
+   carousel only peeks in at the bottom edge (--peek tall), cut off by the screen so people scroll. */
+.hero{--peek:clamp(110px,17vh,190px);position:relative;background:var(--bg);color:var(--ink2);text-align:center;padding:0}
 .hero-in{display:flex;flex-direction:column;align-items:center}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.7vw,96px);line-height:.92;letter-spacing:-.035em;max-width:1300px}
 .hero h1 .l{display:block;overflow:hidden;padding:0 .04em .24em;margin-bottom:-.14em}
@@ -168,8 +166,8 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 /* Showcase (like mobbin.com): a row of one project's images glides left, then the row
    fades to the next project. Timing lives in js/main.js ("Hero showcase"). */
 .hero{padding-left:0;padding-right:0}
-.hero-in{padding:0 var(--pad)}
-.hs{margin-top:var(--hgap);text-align:left}
+.hero-in{min-height:calc(100vh - var(--peek));min-height:calc(100svh - var(--peek));justify-content:center;padding:84px var(--pad) 32px}
+.hs{text-align:left}
 .hs-stage{position:relative;height:var(--hs-h);--hs-h:clamp(300px,30vw,440px);overflow:hidden}
 .hs-set{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
 .hs-set.on{opacity:1;visibility:visible;transition:opacity .9s ease .25s,visibility 0s}
@@ -433,8 +431,8 @@ a:hover .roll span{transform:translateY(-100%)}
   .q-top{gap:24px}
   .q-content{padding-right:0}
   .h2{font-size:34px}
-  .hero{--nav-b:51px;--hgap:72px;--lift:.13em;padding-left:0;padding-right:0}
-  .hero-in{padding:0 20px}
+  .hero{--peek:120px}
+  .hero-in{padding:72px 20px 24px}
   .hero h1{font-size:clamp(38px,10.4vw,48px);line-height:.98}
   .hs-stage{--hs-h:280px}
   .hs-track{gap:12px}
