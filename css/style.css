@@ -151,7 +151,7 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
    Tiles come from hero.projects in _build/content.json (slot order: 2 left, 1 tall middle, 2 + 3 right). */
 /* The hero fills the first screen: title + buttons sit centred in it with plenty of air, and the moving
    carousel only peeks in at the bottom edge (--peek tall), cut off by the screen so people scroll. */
-.hero{--peek:clamp(110px,17vh,190px);position:relative;background:var(--bg);color:var(--ink2);text-align:center;padding:0}
+.hero{--peek:clamp(160px,25vh,270px);position:relative;background:var(--bg);color:var(--ink2);text-align:center;padding:0}
 .hero-in{display:flex;flex-direction:column;align-items:center}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.7vw,96px);line-height:.92;letter-spacing:-.035em;max-width:1300px}
 .hero h1 .l{display:block;overflow:hidden;padding:0 .04em .24em;margin-bottom:-.14em}
@@ -431,7 +431,7 @@ a:hover .roll span{transform:translateY(-100%)}
   .q-top{gap:24px}
   .q-content{padding-right:0}
   .h2{font-size:34px}
-  .hero{--peek:120px}
+  .hero{--peek:170px}
   .hero-in{padding:72px 20px 24px}
   .hero h1{font-size:clamp(38px,10.4vw,48px);line-height:.98}
   .hs-stage{--hs-h:280px}
