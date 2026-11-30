@@ -149,7 +149,11 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 /* ---------- Hero ---------- */
 /* Hero: white, one big serif title, then a mosaic of project tiles (like superside.com).
    Tiles come from hero.projects in _build/content.json (slot order: 2 left, 1 tall middle, 2 + 3 right). */
-.hero{position:relative;background:var(--bg);color:var(--ink2);text-align:center;padding:168px var(--pad) 0}
+/* --hgap is the one space used twice: logo -> top of the title letters, and buttons -> carousel.
+   --nav-b is where the logo ends (57px; 51px on phones); --ink is the gap between the title's box and its letter tops. */
+.hero{--hgap:clamp(84px,9vw,136px);--nav-b:57px;--ink:.05em;position:relative;background:var(--bg);color:var(--ink2);text-align:center;
+  padding:calc(var(--nav-b) + var(--hgap)) var(--pad) 0}
+.hero h1{margin-top:calc(var(--ink) * -1)}
 .hero-in{display:flex;flex-direction:column;align-items:center}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.7vw,96px);line-height:.92;letter-spacing:-.035em;max-width:1300px}
 .hero h1 .l{display:block;overflow:hidden;padding:0 .04em .24em;margin-bottom:-.14em}
@@ -165,7 +169,7 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
    fades to the next project. Timing lives in js/main.js ("Hero showcase"). */
 .hero{padding-left:0;padding-right:0}
 .hero-in{padding:0 var(--pad)}
-.hs{margin-top:clamp(64px,7vw,112px);text-align:left}
+.hs{margin-top:var(--hgap);text-align:left}
 .hs-stage{position:relative;height:var(--hs-h);--hs-h:clamp(300px,30vw,440px);overflow:hidden}
 .hs-set{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
 .hs-set.on{opacity:1;visibility:visible;transition:opacity .9s ease .25s,visibility 0s}
@@ -429,10 +433,9 @@ a:hover .roll span{transform:translateY(-100%)}
   .q-top{gap:24px}
   .q-content{padding-right:0}
   .h2{font-size:34px}
-  .hero{padding:128px 0 0}
+  .hero{--nav-b:51px;--hgap:72px;--ink:.13em;padding-left:0;padding-right:0}
   .hero-in{padding:0 20px}
   .hero h1{font-size:clamp(38px,10.4vw,48px);line-height:.98}
-  .hs{margin-top:56px}
   .hs-stage{--hs-h:280px}
   .hs-track{gap:12px}
   .hero h1 .l{display:inline;overflow:visible;padding:0;margin:0}
