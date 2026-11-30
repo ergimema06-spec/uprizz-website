@@ -32,7 +32,12 @@ const nav=$('nav');
 const navLogo=nav.querySelector('.logo');
 const navLw=()=>nav.style.setProperty('--lw',navLogo.offsetWidth+'px'); navLw(); addEventListener('resize',navLw);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(navLw);
-const navScroll=()=>nav.classList.toggle('scrolled',scrollY>40);
+const navBtn=$('navToggle');
+const setNav=o=>{if(!navBtn)return;nav.classList.toggle('open',o);navBtn.setAttribute('aria-expanded',o);navBtn.setAttribute('aria-label',o?'Close menu':'Open menu')};
+if(navBtn)navBtn.onclick=()=>setNav(!nav.classList.contains('open'));
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setNav(false)));
+document.addEventListener('click',e=>{if(!nav.contains(e.target))setNav(false)});
+const navScroll=()=>{const s=scrollY>40; nav.classList.toggle('scrolled',s); if(!s)setNav(false)};
 addEventListener('scroll',navScroll,{passive:true}); navScroll();
 
 /* ---------- Scroll reveal ---------- */
