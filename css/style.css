@@ -99,7 +99,7 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
   width:min(calc(100% - 48px),max(880px,calc((100% - 48px)*.7)));
   display:flex;align-items:center;gap:16px;padding:0 10px 0 28px;
   /* frosted glass (like the buttons on wearemotto.com): see-through light grey, heavy blur, a faint light rim */
-  background:rgba(238,238,236,.55);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);
+  background:rgba(240,240,238,.8);backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);
   border-radius:999px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 6px 24px rgba(23,23,23,.05);overflow:hidden;
   transition:width 1.3s cubic-bezier(.65,0,.25,1),background-color 1s ease,box-shadow 1s ease,backdrop-filter 1s ease}
 .nav .logo{display:flex;align-items:center;font-size:25px;color:var(--ink);margin-right:auto}
@@ -118,7 +118,7 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
    big serif links, socials/contacts and the button. */
 @media (max-width:600px){
   .nav{top:20px;width:280px;height:60px;padding:0 22px;gap:0;flex-wrap:wrap;align-content:flex-start;align-items:center;border-radius:24px}
-  .nav.open{width:336px;height:452px;background-color:rgba(242,242,240,.82)}
+  .nav.open{width:336px;height:452px;background-color:rgba(243,243,241,.92)}
   .nav .logo{height:60px;font-size:20px}
   .nav-burger{display:flex;align-items:center;justify-content:flex-end;height:60px;width:40px;margin-right:-4px}
   .nav-links{position:static;transform:none;order:3;flex-basis:100%;height:auto;flex-direction:column;align-items:flex-start;gap:0;padding-top:4px}
@@ -138,7 +138,7 @@ a:hover .arrow,button:hover .arrow{transform:translateX(4px)}
 }
 
 /* top of the page: logo only */
-.nav:not(.scrolled){width:calc(var(--lw,90px) + 56px);background-color:rgba(238,238,236,0);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.nav:not(.scrolled){width:calc(var(--lw,90px) + 56px);background-color:rgba(240,240,238,0);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 .nav .logo{flex-shrink:0}
 @media (min-width:601px){
   .nav .nav-links,.nav .nav-cta{transition:opacity .5s ease}
