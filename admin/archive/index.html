@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Project archive</title>
+<style>
+:root{--bg:#f5f5f3;--ink:#1a1a1a;--mut:#767674;--line:rgba(26,26,26,.1);--accent:#ea5a1a;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px}
+.lock{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.lock h1{font-size:24px;font-weight:600;margin:0}.lock p{color:var(--mut);margin:0;max-width:360px}
+.lock form{display:flex;gap:8px;margin-top:8px}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 14px;outline:0}
+input:focus,select:focus{border-color:var(--mut)}
+.btn{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:11px 20px;font:inherit;font-weight:500;cursor:pointer}
+.err{color:var(--accent);font-size:13px;min-height:18px}
+.hid{display:none!important}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h2.hi{font-size:26px;font-weight:600;margin:0}.lead{color:var(--mut);margin:0 0 18px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:22px}
+.fld{display:flex;flex-direction:column;gap:6px}.fld.grow{flex:1;min-width:220px}
+.fld label{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.fld input,.fld select{width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);font-weight:500}
+tbody tr{cursor:pointer}tbody tr:hover{background:rgba(26,26,26,.03)}
+.brand{font-weight:600}.num{color:var(--mut)}.empty{padding:40px;text-align:center;color:var(--mut)}
+.scrim{position:fixed;inset:0;background:rgba(26,26,26,.34);backdrop-filter:blur(3px);display:none;overflow-y:auto;padding:28px 16px;z-index:10}
+.scrim.open{display:block}body.lock-scroll{overflow:hidden}
+.modal{max-width:1000px;margin:0 auto;background:var(--bg);border-radius:24px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+.mbar{display:flex;gap:8px;margin-bottom:12px}
+.mbtn{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font:inherit;font-weight:500;cursor:pointer}
+.mbtn:hover{background:#efefed}.mbtn.x{margin-left:auto;width:40px;padding:0}.mbtn:disabled{opacity:.4;cursor:default}
+.hero{border-radius:18px;padding:22px 24px;background:var(--ink);color:#fff;margin-bottom:12px}
+.hero .n{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.hero h1{font-size:30px;font-weight:600;margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-size:12px}
+.body{background:var(--card);border-radius:18px;padding:22px 26px}
+.body h2{font-size:16px;font-weight:600;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.body h2:first-child{margin-top:0}
+.body h4{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin:14px 0 2px;font-weight:500}
+.body p{margin:0 0 6px;white-space:pre-wrap;overflow-wrap:anywhere}.body ul{margin:4px 0;padding-left:18px}
+@media(max-width:700px){.chips{gap:4px}th.hide,td.hide{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lock" id="lock">
+    <h1>Project archive</h1>
+    <p>This archive is encrypted. Enter the passcode to unlock it. The contents stay in your browser only.</p>
+    <form id="lockform" autocomplete="off">
+      <input id="pass" type="password" placeholder="Passcode" autocomplete="off" autofocus>
+      <button class="btn" type="submit">Unlock</button>
+    </form>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="app" class="hid">
+    <div class="top"><h2 class="hi">Project archive</h2></div>
+    <p class="lead" id="count"></p>
+    <div class="filters">
+      <div class="fld grow"><label>Search</label><input id="q" placeholder="Brand, client, industry or #number"></div>
+      <div class="fld"><label>Package</label><select id="f-pkg"></select></div>
+      <div class="fld"><label>Industry</label><select id="f-ind"></select></div>
+      <div class="fld"><label>Status</label><select id="f-st"></select></div>
+      <div class="fld"><label>Source</label><select id="f-src"></select></div>
+    </div>
+    <table>
+      <thead><tr><th>#</th><th>Brand</th><th class="hide">Client</th><th class="hide">Package</th><th class="hide">Status</th><th>Created</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty hid" id="empty">No projects match these filters.</div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"><div class="modal">
+  <div class="mbar">
+    <button class="mbtn" id="m-back">‹ Back to all projects</button>
+    <button class="mbtn" id="m-prev">↑ Previous</button>
+    <button class="mbtn" id="m-next">↓ Next</button>
+    <button class="mbtn x" id="m-close" aria-label="Close">✕</button>
+  </div>
+  <div id="m-body"></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decrypt(blobB64, pass){
+  const raw=b64d(blobB64.trim());
+  const salt=raw.slice(0,16), iv=raw.slice(16,28), ct=raw.slice(28);
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+let DATA=[], cur=null;
+$('#lockform').addEventListener('submit', async e=>{
+  e.preventDefault(); const err=$('#err'); err.textContent='Unlocking…';
+  try{
+    const blob=await fetch('data.enc',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('data missing');return r.text()});
+    DATA=await decrypt(blob,$('#pass').value);
+    $('#lock').classList.add('hid'); $('#app').classList.remove('hid'); err.textContent='';
+    init();
+  }catch(ex){ err.textContent='Wrong passcode, or the data could not be read.'; }
+});
+function opts(sel,label,vals){ const s=$(sel); s.innerHTML='<option value="">All '+label+'</option>'+[...new Set(vals)].filter(Boolean).sort().map(v=>`<option>${esc(v)}</option>`).join(''); }
+function init(){
+  opts('#f-pkg','packages',DATA.map(d=>d.p));
+  opts('#f-ind','industries',DATA.map(d=>d.i));
+  opts('#f-st','statuses',DATA.map(d=>d.st));
+  opts('#f-src','sources',DATA.map(d=>d.so));
+  ['#q','#f-pkg','#f-ind','#f-st','#f-src'].forEach(s=>$(s).addEventListener('input',render));
+  $('#m-back').onclick=$('#m-close').onclick=close; $('#m-prev').onclick=()=>step(-1); $('#m-next').onclick=()=>step(1);
+  $('#scrim').addEventListener('click',e=>{if(e.target===$('#scrim'))close()});
+  document.addEventListener('keydown',e=>{if($('#scrim').classList.contains('open')&&e.key==='Escape')close()});
+  render();
+}
+let shown=[];
+function matches(d){
+  const q=$('#q').value.toLowerCase().trim();
+  if(q){ const hay=(d.n+' '+d.t+' '+d.c+' '+d.i+' '+d.p).toLowerCase(); if(!hay.includes(q)) return false; }
+  if($('#f-pkg').value && d.p!==$('#f-pkg').value) return false;
+  if($('#f-ind').value && d.i!==$('#f-ind').value) return false;
+  if($('#f-st').value && d.st!==$('#f-st').value) return false;
+  if($('#f-src').value && d.so!==$('#f-src').value) return false;
+  return true;
+}
+function render(){
+  shown=DATA.filter(matches);
+  $('#count').textContent=shown.length+' of '+DATA.length+' projects';
+  $('#empty').classList.toggle('hid',shown.length>0);
+  $('#rows').innerHTML=shown.map((d,i)=>`<tr data-i="${i}"><td class="num">${esc(d.n)}</td><td class="brand">${esc(d.t)}</td><td class="hide">${esc(d.c)}</td><td class="hide">${esc(d.p)}</td><td class="hide">${esc(d.sg||d.st)}</td><td class="num">${esc(d.cr)}</td></tr>`).join('');
+  [...$('#rows').children].forEach(tr=>tr.onclick=()=>open(+tr.dataset.i));
+}
+function open(i){
+  cur=i; const d=shown[i];
+  const chips=[d.st,d.sg,d.p,d.so,d.a].filter(Boolean).map(x=>`<span class="chip">${esc(x)}</span>`).join('');
+  const meta=[['Client',d.c],['Industry',d.i],['Source',d.so],['Designers',d.de],['Created',d.cr],['Logo approved',d.ap],['Completed',d.co]].filter(x=>x[1]).map(x=>`<h4>${x[0]}</h4><p>${esc(x[1])}</p>`).join('');
+  $('#m-body').innerHTML=`<div class="hero"><div class="n">#${esc(d.n)}</div><h1>${esc(d.t)}</h1><div class="chips">${chips}</div></div><div class="body"><h2>Summary</h2>${meta}${d.d||''}</div>`;
+  $('#scrim').classList.add('open'); document.body.classList.add('lock-scroll'); $('#scrim').scrollTop=0;
+  $('#m-prev').disabled=i<=0; $('#m-next').disabled=i>=shown.length-1;
+}
+function step(n){ if(shown[cur+n]) open(cur+n); }
+function close(){ $('#scrim').classList.remove('open'); document.body.classList.remove('lock-scroll'); }
+</script>
+</body>
+</html>
